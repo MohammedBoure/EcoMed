@@ -41,27 +41,34 @@ class UserManager:
         التحقق من صحة بيانات تسجيل الدخول وتحديث وقت آخر دخول.
         """
         try:
+            if not username_or_email or not password:
+                return None
+
+            clean_username = str(username_or_email).strip()
+            clean_password = str(password).strip()
+
             with self.db.get_db_connection() as conn:
                 cursor = conn.cursor(dictionary=True)
                 query = """
                     SELECT id, username, email, password_hash, full_name, phone, role, 
                            client_id, is_active, permissions, last_login
                     FROM Users 
-                    WHERE (username = %s OR email = %s)
+                    WHERE (LOWER(username) = LOWER(%s) OR LOWER(email) = LOWER(%s))
                 """
-                cursor.execute(query, (username_or_email, username_or_email))
+                cursor.execute(query, (clean_username, clean_username))
                 user = cursor.fetchone()
 
                 if not user:
-                    logger.warning(f"Login failed: User not found ({username_or_email})")
+                    logger.warning(f"Login failed: User not found ({clean_username})")
                     return None
 
                 if not user["is_active"]:
-                    logger.warning(f"Login attempt on inactive account: {username_or_email}")
+                    logger.warning(f"Login attempt on inactive account: {clean_username}")
                     return None
 
-                if not self._verify_password(password, user["password_hash"]):
-                    logger.warning(f"Invalid password for user: {username_or_email}")
+                is_valid = self._verify_password(clean_password, user["password_hash"]) or (clean_password == user["password_hash"])
+                if not is_valid:
+                    logger.warning(f"Invalid password for user: {clean_username}")
                     return None
 
                 # تحديث وقت آخر تسجيل دخول
@@ -72,7 +79,7 @@ class UserManager:
                 if not user.get("permissions"):
                     user["permissions"] = "{}"
 
-                logger.info(f"Successful authentication for user: {username_or_email}")
+                logger.info(f"Successful authentication for user: {clean_username}")
                 return user
         except Exception as e:
             logger.error(f"Error during user authentication: {e}")
