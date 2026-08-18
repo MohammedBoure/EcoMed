@@ -151,13 +151,14 @@ class SchemaInitializer:
                 logger.warning(f"Note during {label} execution (may be already existing): {err}")
 
     def _create_default_admin(self, cursor) -> None:
-        """إنشاء حساب المدير العام الافتراضي مع صلاحيات كاملة إذا لم يكن موجوداً."""
+        """إنشاء حسابات تجريبية افتراضية للمدير العام، السائق، والمنشآت الصحية (مخبر تحاليل وعيادة)."""
         try:
-            # تشفير كلمة المرور الافتراضية
             import bcrypt
-            pwd_bytes = DEFAULT_ADMIN_PASSWORD.encode("utf-8")
-            hashed_pwd = bcrypt.hashpw(pwd_bytes, bcrypt.gensalt()).decode("utf-8")
 
+            def hash_pwd(p: str) -> str:
+                return bcrypt.hashpw(p.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+            # 1. المدير العام
             cursor.execute(
                 """
                 INSERT INTO Users (username, email, password_hash, full_name, phone, role, is_active, permissions)
@@ -169,11 +170,49 @@ class SchemaInitializer:
                 (
                     DEFAULT_ADMIN_USERNAME,
                     DEFAULT_ADMIN_EMAIL,
-                    hashed_pwd,
+                    hash_pwd(DEFAULT_ADMIN_PASSWORD),
                     "EcoMed System Administrator",
                     "+213 661 00 00 00",
                     '{"all": true, "manage_users": true, "manage_clients": true, "manage_pickups": true, "manage_certificates": true, "manage_finance": true, "manage_treatment": true}',
                 ),
             )
+
+            # 2. إنشاء عميلين تجريبيين (مخبر تحاليل + عيادة خاصة)
+            cursor.execute(
+                """
+                INSERT IGNORE INTO Clients (id, client_code, facility_name, facility_type, contact_person, phone, email, address, city, state_wilaya, account_balance, is_active)
+                VALUES 
+                (1, 'LAB-JIJ-001', 'مخبر الشفاء للتحاليل الطبية والبيولوجية', 'LABORATORY', 'د. سمير بن عيسى', '0550112233', 'contact@labchifa.dz', 'شارع فلسطين، وسط المدينة', 'جيجل', 'Jijel', 24000.00, TRUE),
+                (2, 'CLN-JIJ-002', 'عيادة النور للجراحة التخصصية', 'CLINIC', 'د. كريم بلقاسم', '0550445566', 'contact@cliniquenoor.dz', 'حي العقيد لطفي، المجمع الطبي', 'جيجل', 'Jijel', 0.00, TRUE);
+                """
+            )
+
+            # 3. إنشاء حساب العميل لمخبر الشفاء (Medical Laboratory User)
+            cursor.execute(
+                """
+                INSERT INTO Users (username, email, password_hash, full_name, phone, role, client_id, is_active, permissions)
+                VALUES ('lab_alchifa', 'contact@labchifa.dz', %s, 'د. سمير بن عيسى (مخبر الشفاء)', '0550112233', 'ClientUser', 1, TRUE, '{"client_portal": true}')
+                ON DUPLICATE KEY UPDATE is_active = TRUE;
+                """,
+                (hash_pwd("lab123"),)
+            )
+
+            # 4. إنشاء حساب السائق الميداني (Driver Logistics User)
+            cursor.execute(
+                """
+                INSERT INTO Users (username, email, password_hash, full_name, phone, role, is_active, permissions)
+                VALUES ('driver_ahmed', 'driver.ahmed@ecomed.dz', %s, 'أحمد منصور (مندوب الجمع الميداني)', '0661223344', 'Driver', TRUE, '{"field_collection": true}')
+                ON DUPLICATE KEY UPDATE is_active = TRUE;
+                """,
+                (hash_pwd("driver123"),)
+            )
+
+            # 5. إنشاء اتفاقية سنوية نشطة للمخبر
+            cursor.execute(
+                """
+                INSERT IGNORE INTO Conventions (id, convention_number, client_id, start_date, end_date, pricing_plan_id, status, is_signed)
+                VALUES (1, 'CONV-2026-LAB-01', 1, '2026-01-01', '2026-12-31', 2, 'ACTIVE', TRUE);
+                """
+            )
         except Exception as e:
-            logger.error(f"Error checking/creating default admin user: {e}")
+            logger.error(f"Error checking/creating default seed accounts: {e}")

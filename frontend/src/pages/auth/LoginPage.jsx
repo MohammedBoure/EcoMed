@@ -1,7 +1,7 @@
 /**
  * frontend/src/pages/auth/LoginPage.jsx
  * -------------------------------------
- * صفحة تسجيل الدخول الموحدة لكافة أطراف المنظومة (إدارة، سائقين، ومنشآت صحية).
+ * صفحة تسجيل الدخول الموحدة لكافة أطراف المنظومة (إدارة، سائقين، ومنشآت صحية ومخابر).
  */
 
 import React, { useState } from 'react';
@@ -13,6 +13,9 @@ import {
   User,
   LogIn,
   AlertCircle,
+  Building2,
+  Truck,
+  Shield,
   KeyRound
 } from 'lucide-react';
 
@@ -53,27 +56,33 @@ export const LoginPage = () => {
     }
   };
 
+  const handleQuickFill = (u, p) => {
+    setUsernameOrEmail(u);
+    setPassword(p);
+    setErrorMessage(null);
+  };
+
   return (
-    <div style={{ maxWidth: '460px', margin: '3.5rem auto' }}>
+    <div style={{ maxWidth: '480px', margin: '3.5rem auto' }}>
       <div className="card" style={{ boxShadow: 'var(--shadow-lg)' }}>
         <div style={{ padding: '2rem 2.25rem 1.5rem', textAlign: 'center', borderBottom: '1px solid #f1f5f9' }}>
           <div
             style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '12px',
+              width: '52px',
+              height: '52px',
+              borderRadius: '14px',
               background: 'linear-gradient(135deg, #0d9488 0%, #047857 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               margin: '0 auto 1rem',
-              boxShadow: '0 4px 10px rgba(13, 148, 136, 0.3)',
+              boxShadow: '0 4px 12px rgba(13, 148, 136, 0.3)',
             }}
           >
-            <ShieldCheck size={28} color="#ffffff" strokeWidth={2.2} />
+            <ShieldCheck size={30} color="#ffffff" strokeWidth={2.2} />
           </div>
 
-          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.35rem 0' }}>
+          <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.35rem 0' }}>
             تسجيل الدخول للمنظومة
           </h2>
           <p style={{ color: '#64748b', fontSize: '0.86rem', margin: 0 }}>
@@ -141,23 +150,85 @@ export const LoginPage = () => {
             </button>
           </form>
 
+          {/* Quick Demo Access Switcher */}
           <div
             style={{
-              marginTop: '1.5rem',
+              marginTop: '1.75rem',
               paddingTop: '1.25rem',
-              borderTop: '1px solid #f1f5f9',
-              fontSize: '0.82rem',
-              color: '#64748b',
-              textAlign: 'center',
-              backgroundColor: '#f8fafc',
-              padding: '0.85rem',
-              borderRadius: '8px',
+              borderTop: '1px solid #e2e8f0',
             }}
           >
-            <span>بيانات الدخول التجريبية للمشرف العام: </span>
-            <code style={{ background: '#e2e8f0', padding: '2px 6px', borderRadius: '4px', color: '#0f172a' }}>admin</code>
-            <span> / </span>
-            <code style={{ background: '#e2e8f0', padding: '2px 6px', borderRadius: '4px', color: '#0f172a' }}>admin123</code>
+            <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600, marginBottom: '0.6rem', textAlign: 'center' }}>
+              تسجيل سريع للحسابات التجريبية:
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <button
+                type="button"
+                onClick={() => handleQuickFill('admin', 'admin123')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '6px 12px',
+                  background: usernameOrEmail === 'admin' ? '#f0fdfa' : '#f8fafc',
+                  border: `1px solid ${usernameOrEmail === 'admin' ? '#0f766e' : '#e2e8f0'}`,
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.82rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0f766e', fontWeight: 700 }}>
+                  <Shield size={14} />
+                  <span>لوحة الإدارة (Admin)</span>
+                </div>
+                <code style={{ fontSize: '0.78rem', color: '#64748b' }}>admin / admin123</code>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleQuickFill('lab_alchifa', 'lab123')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '6px 12px',
+                  background: usernameOrEmail === 'lab_alchifa' ? '#f0fdfa' : '#f8fafc',
+                  border: `1px solid ${usernameOrEmail === 'lab_alchifa' ? '#0f766e' : '#e2e8f0'}`,
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.82rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0369a1', fontWeight: 700 }}>
+                  <Building2 size={14} />
+                  <span>المخبر الطبي (Lab Client)</span>
+                </div>
+                <code style={{ fontSize: '0.78rem', color: '#64748b' }}>lab_alchifa / lab123</code>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => handleQuickFill('driver_ahmed', 'driver123')}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '6px 12px',
+                  background: usernameOrEmail === 'driver_ahmed' ? '#f0fdfa' : '#f8fafc',
+                  border: `1px solid ${usernameOrEmail === 'driver_ahmed' ? '#0f766e' : '#e2e8f0'}`,
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.82rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#059669', fontWeight: 700 }}>
+                  <Truck size={14} />
+                  <span>السائق الميداني (Driver)</span>
+                </div>
+                <code style={{ fontSize: '0.78rem', color: '#64748b' }}>driver_ahmed / driver123</code>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -166,4 +237,3 @@ export const LoginPage = () => {
 };
 
 export default LoginPage;
-
