@@ -20,4 +20,9 @@ export const userService = {
     const response = await axiosClient.put(`/users/${userId}`, userData);
     return response.data;
   },
+
+  async resetPassword(userId, newPassword) {
+    const response = await axiosClient.post(`/users/${userId}/reset-password`, { new_password: newPassword });
+    return response.data;
+  },
 };

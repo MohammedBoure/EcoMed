@@ -9,7 +9,7 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from core.security import get_current_user, require_roles
 from database import data_manager
-from schemas.auth import UserCreate, UserUpdate, UserResponse
+from schemas.auth import UserCreate, UserUpdate, UserResponse, AdminResetPasswordRequest
 
 router = APIRouter(prefix="/users", tags=["إدارة المستخدمين والصلاحيات (Users)"])
 
@@ -103,3 +103,27 @@ def update_user_details(
         user_id=current_user["id"],
     )
     return {"message": "تم تحديث المستخدم بنجاح"}
+
+
+@router.post("/{user_id}/reset-password", summary="إعادة تعيين كلمة مرور المستخدم بواسطة المشرف")
+def admin_reset_password(
+    user_id: int,
+    data: AdminResetPasswordRequest,
+    current_user: dict = Depends(require_roles(["Admin"])),
+):
+    user = data_manager.users.get_user_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="المستخدم غير موجود")
+
+    success = data_manager.users.change_password(user_id, data.new_password)
+    if not success:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="فشل إعادة تعيين كلمة المرور")
+
+    data_manager.system_logs.log_event(
+        action="PASSWORD_RESET_BY_ADMIN",
+        resource_type="User",
+        resource_id=user_id,
+        user_id=current_user["id"],
+        details={"target_username": user["username"]},
+    )
+    return {"message": f"تم تعيين كلمة المرور الجديدة للمستخدم {user['username']} بنجاح"}

@@ -1,0 +1,21 @@
+{
+  "name": "ecomed-medical-waste-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EcoMed - Complete Enterprise Medical Waste Incineration Management Platform",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview"
+  },
+  "keywords": [
+    "ecomed",
+    "medical-waste",
+    "incineration",
+    "fastapi",
+    "react",
+    "dasri"
+  ],
+  "author": "EcoMed Team",
+  "license": "ISC"
+}

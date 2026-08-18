@@ -1,7 +1,7 @@
 /**
  * frontend/src/pages/admin/UsersPage.jsx
  * --------------------------------------
- * إدارة حسابات المستخدمين والصلاحيات والأدوار (Admin, PlantManager, Driver, ClientUser).
+ * إدارة حسابات المستخدمين، الصلاحيات، الأدوار، وإنشاء وتعيين كلمات المرور للعملاء والسائقين.
  */
 
 import React, { useEffect, useState } from 'react';
@@ -17,19 +17,29 @@ import {
   Building2,
   RefreshCw,
   Lock,
+  Key,
   Mail,
   Phone,
   Save,
   User,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Search,
+  Filter
 } from 'lucide-react';
 
 export const UsersPage = () => {
   const [users, setUsers] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [roleFilter, setRoleFilter] = useState('ALL');
+  
+  // Modals state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [resetModalUser, setResetModalUser] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     username: '',
@@ -85,7 +95,7 @@ export const UsersPage = () => {
         client_id: '',
       });
       loadUsers();
-      alert('تم إنشاء المستخدم وتفعيل الصلاحيات بنجاح!');
+      alert('تم إنشاء حساب المستخدم وربطه بالمنظومة بنجاح!');
     } catch (err) {
       alert(err.response?.data?.detail || 'فشل إنشاء المستخدم');
     }
@@ -97,6 +107,22 @@ export const UsersPage = () => {
       loadUsers();
     } catch (err) {
       alert('فشل تعديل حالة الحساب');
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (!resetModalUser || !newPassword) return;
+    setResetLoading(true);
+    try {
+      await userService.resetPassword(resetModalUser.id, newPassword);
+      alert(`تم تعيين كلمة المرور الجديدة للحساب (${resetModalUser.username}) بنجاح!`);
+      setResetModalUser(null);
+      setNewPassword('');
+    } catch (err) {
+      alert(err.response?.data?.detail || 'فشل إعادة تعيين كلمة المرور');
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -135,6 +161,18 @@ export const UsersPage = () => {
     }
   };
 
+  const filteredUsers = users.filter((u) => {
+    const matchesSearch =
+      u.username?.toLowerCase().includes(search.toLowerCase()) ||
+      u.full_name?.toLowerCase().includes(search.toLowerCase()) ||
+      u.facility_name?.toLowerCase().includes(search.toLowerCase()) ||
+      u.email?.toLowerCase().includes(search.toLowerCase());
+
+    const matchesRole = roleFilter === 'ALL' || u.role === roleFilter;
+
+    return matchesSearch && matchesRole;
+  });
+
   return (
     <div>
       {/* Header */}
@@ -142,10 +180,10 @@ export const UsersPage = () => {
         <div className="page-title-group">
           <h1 className="page-title">
             <Users className="title-icon" />
-            <span>إدارة المستخدمين والصلاحيات</span>
+            <span>إدارة المستخدمين وحسابات المنشآت الطبية</span>
           </h1>
           <p className="page-subtitle">
-            إدارة حسابات المشرفين، مسؤولي التشغيل، السائقين، وممثلي المنشآت الطبية
+            إنشاء والتحكم بحسابات مسؤولي المنشآت الصحية (Clients)، السائقين، والمدراء، مع تعيين الصلاحيات وكلمات المرور
           </p>
         </div>
 
@@ -157,19 +195,71 @@ export const UsersPage = () => {
         </div>
       </div>
 
+      {/* Filter and Search Bar Card */}
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card-body" style={{ padding: '1rem 1.25rem' }}>
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between' }}>
+            {/* Search Input */}
+            <div style={{ position: 'relative', flex: '1 1 280px' }}>
+              <Search
+                size={16}
+                color="#64748b"
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
+              />
+              <input
+                type="text"
+                placeholder="البحث باسم المستخدم، الاسم الكامل، أو اسم المنشأة..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="form-input"
+                style={{ paddingRight: '36px' }}
+              />
+            </div>
+
+            {/* Role Filter Tabs */}
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <button
+                onClick={() => setRoleFilter('ALL')}
+                className={`btn btn-sm ${roleFilter === 'ALL' ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                الكل ({users.length})
+              </button>
+              <button
+                onClick={() => setRoleFilter('ClientUser')}
+                className={`btn btn-sm ${roleFilter === 'ClientUser' ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                المنشآت الصحية ({users.filter((u) => u.role === 'ClientUser').length})
+              </button>
+              <button
+                onClick={() => setRoleFilter('Driver')}
+                className={`btn btn-sm ${roleFilter === 'Driver' ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                السائقين ({users.filter((u) => u.role === 'Driver').length})
+              </button>
+              <button
+                onClick={() => setRoleFilter('Admin')}
+                className={`btn btn-sm ${roleFilter === 'Admin' ? 'btn-primary' : 'btn-secondary'}`}
+              >
+                المدراء ({users.filter((u) => u.role === 'Admin' || u.role === 'PlantManager').length})
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Users Table Card */}
       <div className="card">
         <div style={{ padding: 0 }}>
           <table className="data-table">
             <thead>
               <tr>
-                <th>اسم المستخدم</th>
+                <th>اسم المستخدم (Login)</th>
                 <th>الاسم الكامل</th>
                 <th>الدور والصلاحيات</th>
                 <th>المنشأة المرتبطة</th>
                 <th>الهاتف والبريد</th>
                 <th>الحالة</th>
-                <th>إجراءات</th>
+                <th>التحكم بالحساب</th>
               </tr>
             </thead>
             <tbody>
@@ -182,34 +272,55 @@ export const UsersPage = () => {
                     </div>
                   </td>
                 </tr>
-              ) : users.length > 0 ? (
-                users.map((u) => (
+              ) : filteredUsers.length > 0 ? (
+                filteredUsers.map((u) => (
                   <tr key={u.id}>
                     <td className="cell-primary" style={{ fontFamily: 'var(--font-latin)' }}>
                       {u.username}
                     </td>
                     <td style={{ fontWeight: 600 }}>{u.full_name}</td>
                     <td>{getRoleBadge(u.role)}</td>
-                    <td>{u.facility_name || '-'}</td>
+                    <td>
+                      {u.facility_name ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#0f766e', fontWeight: 600 }}>
+                          <Building2 size={14} />
+                          <span>{u.facility_name}</span>
+                        </div>
+                      ) : (
+                        <span style={{ color: '#94a3b8' }}>-</span>
+                      )}
+                    </td>
                     <td style={{ fontFamily: 'var(--font-latin)' }}>{u.phone || u.email || '-'}</td>
                     <td>
                       <StatusBadge status={u.is_active ? 'ACTIVE' : 'INACTIVE'} />
                     </td>
                     <td>
-                      <button
-                        onClick={() => toggleUserStatus(u)}
-                        className={`btn ${u.is_active ? 'btn-danger' : 'btn-success'} btn-sm`}
-                        style={{ fontSize: '0.75rem', padding: '3px 8px' }}
-                      >
-                        {u.is_active ? 'تعطيل الحساب' : 'تفعيل الحساب'}
-                      </button>
+                      <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          onClick={() => {
+                            setResetModalUser(u);
+                            setNewPassword('');
+                          }}
+                          className="btn btn-secondary btn-sm"
+                          title="إعادة تعيين كلمة المرور"
+                        >
+                          <Key size={13} color="#0f766e" />
+                          <span>كلمة المرور</span>
+                        </button>
+                        <button
+                          onClick={() => toggleUserStatus(u)}
+                          className={`btn ${u.is_active ? 'btn-danger' : 'btn-success'} btn-sm`}
+                        >
+                          {u.is_active ? 'تعطيل' : 'تفعيل'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td colSpan="7" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
-                    لا يوجد مستخدمين مسجلين
+                    لا يوجد مستخدمين يطابقون خيارات البحث
                   </td>
                 </tr>
               )}
@@ -228,10 +339,11 @@ export const UsersPage = () => {
         <form onSubmit={handleCreateUser} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div className="form-grid-2">
             <div className="form-group">
-              <label className="form-label required">اسم المستخدم (Username)</label>
+              <label className="form-label required">اسم المستخدم لتسجيل الدخول (Username)</label>
               <input
                 type="text"
                 required
+                placeholder="مثال: dr_karim / clinic_chifa"
                 value={formData.username}
                 onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                 className="form-input"
@@ -243,6 +355,7 @@ export const UsersPage = () => {
                 type="password"
                 required
                 minLength={6}
+                placeholder="******"
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                 className="form-input"
@@ -251,10 +364,11 @@ export const UsersPage = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label required">الاسم الكامل</label>
+            <label className="form-label required">الاسم الكامل للمستخدم أو الطبيب المسؤول</label>
             <input
               type="text"
               required
+              placeholder="مثال: د. كريم بلقاسم"
               value={formData.full_name}
               onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
               className="form-input"
@@ -263,28 +377,28 @@ export const UsersPage = () => {
 
           <div className="form-grid-2">
             <div className="form-group">
-              <label className="form-label required">الدور في المنظومة</label>
+              <label className="form-label required">نوع الحساب / الدور في المنظومة</label>
               <select
                 value={formData.role}
                 onChange={(e) => setFormData({ ...formData, role: e.target.value })}
                 className="form-select"
               >
-                <option value="Admin">مدير عام للنظام (Admin)</option>
-                <option value="PlantManager">مسؤول المحرقة والتشغيل (PlantManager)</option>
-                <option value="Driver">سائق ومندوب جمع ميداني (Driver)</option>
                 <option value="ClientUser">ممثل منشأة صحية / عيادة / مخبر (ClientUser)</option>
+                <option value="Driver">سائق ومندوب جمع ميداني (Driver)</option>
+                <option value="PlantManager">مسؤول المحرقة والتشغيل (PlantManager)</option>
+                <option value="Admin">مدير عام للنظام (Admin)</option>
                 <option value="Inspector">مفتش رقابي بيئي / صحي (Inspector)</option>
               </select>
             </div>
 
             <div className="form-group">
-              <label className="form-label">المنشأة المرتبطة (إن كان عميلاً)</label>
+              <label className="form-label">المنشأة الصحية المرتبطة (للعملاء)</label>
               <select
                 value={formData.client_id}
                 onChange={(e) => setFormData({ ...formData, client_id: e.target.value })}
                 className="form-select"
               >
-                <option value="">بدون منشأة (طاقم داخلي)</option>
+                <option value="">بدون منشأة (طاقم داخلي / مدير)</option>
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.facility_name} ({c.client_code})
@@ -299,6 +413,7 @@ export const UsersPage = () => {
               <label className="form-label">رقم الهاتف</label>
               <input
                 type="tel"
+                placeholder="0550123456"
                 value={formData.phone}
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 className="form-input"
@@ -308,6 +423,7 @@ export const UsersPage = () => {
               <label className="form-label">البريد الإلكتروني</label>
               <input
                 type="email"
+                placeholder="contact@facility.dz"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 className="form-input"
@@ -333,6 +449,53 @@ export const UsersPage = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Reset Password Modal */}
+      {resetModalUser && (
+        <Modal
+          isOpen={Boolean(resetModalUser)}
+          onClose={() => setResetModalUser(null)}
+          title={`إعادة تعيين كلمة المرور: ${resetModalUser.username}`}
+          maxWidth="460px"
+        >
+          <form onSubmit={handleResetPassword} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ background: '#f8fafc', padding: '0.85rem', borderRadius: '8px', border: '1px solid #e2e8f0', fontSize: '0.88rem', color: '#475569' }}>
+              سيتم تعيين كلمة مرور جديدة للمستخدم <strong>{resetModalUser.full_name}</strong> ({resetModalUser.username}).
+            </div>
+
+            <div className="form-group">
+              <label className="form-label required">كلمة المرور الجديدة</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="أدخل كلمة المرور الجديدة (6 أحرف على الأقل)"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="form-input"
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem' }}>
+              <button
+                type="button"
+                onClick={() => setResetModalUser(null)}
+                className="btn btn-secondary"
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={resetLoading}
+                className="btn btn-primary"
+              >
+                <Key size={15} />
+                <span>{resetLoading ? 'جاري الحفظ...' : 'تعيين كلمة المرور الجديدة'}</span>
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </div>
   );
 };

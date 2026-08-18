@@ -21,6 +21,7 @@
 | [`api/`](file:///C:/Users/moham/Desktop/New%20folder/api/README.md) | موجهات واجهات برمجة التطبيقات (API Routers). |
 | [`frontend/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/README.md) | تطبيق الواجهة الأمامية الشامل المبني بـ React 18 و Vite. |
 | [`utils/`](file:///C:/Users/moham/Desktop/New%20folder/utils/README.md) | أدوات توليد رموز الاستجابة السريعة (QR Code) وتصدير مستندات PDF. |
+| [`package.json`](file:///C:/Users/moham/Desktop/New%20folder/package.json) | ملف إعدادات وتشغيل الواجهة الأمامية مباشرة من المجلد الرئيسي. |
 | [`text.txt`](file:///C:/Users/moham/Desktop/New%20folder/text.txt) | المسودة والمتطلبات الوظيفية الشاملة للمنظومة. |
 | [`medical_waste_platform_plan.pdf`](file:///C:/Users/moham/Desktop/New%20folder/medical_waste_platform_plan.pdf) | ملف الـ PDF الأصلي لخطة المنظومة الرقمية. |
 | [`README.md`](file:///C:/Users/moham/Desktop/New%20folder/README.md) | دليل توثيق المشروع وهيكلة المجلد الرئيسي. |
@@ -41,9 +42,13 @@ python run.py
 - **ReDoc**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
 
 ### 2. تشغيل الواجهة الأمامية (React Frontend)
+يمكنك التشغيل مباشرة من المجلد الرئيسي أو من داخل مجلد `frontend`:
 ```bash
+# من المجلد الرئيسي مباشرة:
+npm run dev
+
+# أو من داخل مجلد frontend:
 cd frontend
-npm install
 npm run dev
 ```
 - **رابط الواجهة الأمامية**: [http://localhost:5173](http://localhost:5173)

@@ -1,11 +1,12 @@
 /**
  * frontend/src/pages/admin/ClientsPage.jsx
  * ----------------------------------------
- * إدارة المنشآت الصحية، المخابر، الصيدليات، والمستشفيات المسجلة بالمنظومة.
+ * إدارة المنشآت الصحية، المخابر، الصيدليات، والمستشفيات المسجلة بالمنظومة وحسابات الدخول للبوابة.
  */
 
 import React, { useEffect, useState } from 'react';
 import { clientService } from '../../services/clientService';
+import { userService } from '../../services/userService';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
 import {
@@ -22,7 +23,10 @@ import {
   AlertCircle,
   CheckCircle2,
   RefreshCw,
-  Eye
+  Eye,
+  Key,
+  UserPlus,
+  ShieldCheck
 } from 'lucide-react';
 
 export const ClientsPage = () => {
@@ -32,6 +36,17 @@ export const ClientsPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
   const [selectedClient, setSelectedClient] = useState(null);
+
+  // Account creation modal state
+  const [accountModalClient, setAccountModalClient] = useState(null);
+  const [accountForm, setAccountForm] = useState({
+    username: '',
+    password: '',
+    full_name: '',
+    email: '',
+    phone: '',
+  });
+  const [accountLoading, setAccountLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     facility_name: '',
@@ -93,6 +108,40 @@ export const ClientsPage = () => {
     setIsModalOpen(true);
   };
 
+  const handleOpenAccountModal = (client) => {
+    setAccountModalClient(client);
+    setAccountForm({
+      username: (client.client_code || 'client_' + client.id).toLowerCase().replace(/[^a-z0-9_]/g, '_'),
+      password: '',
+      full_name: client.contact_person || client.facility_name,
+      email: client.email || '',
+      phone: client.phone || '',
+    });
+  };
+
+  const handleCreateClientAccount = async (e) => {
+    e.preventDefault();
+    if (!accountModalClient) return;
+    setAccountLoading(true);
+    try {
+      await userService.createUser({
+        username: accountForm.username,
+        password: accountForm.password,
+        full_name: accountForm.full_name,
+        email: accountForm.email || undefined,
+        phone: accountForm.phone || undefined,
+        role: 'ClientUser',
+        client_id: accountModalClient.id,
+      });
+      alert(`تم إنشاء حساب الدخول لبوابة العميل (${accountForm.username}) بنجاح!`);
+      setAccountModalClient(null);
+    } catch (err) {
+      alert(err.response?.data?.detail || 'فشل إنشاء حساب الدخول');
+    } finally {
+      setAccountLoading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
@@ -126,7 +175,7 @@ export const ClientsPage = () => {
             <span>سجل المنشآت والعملاء الصحيين</span>
           </h1>
           <p className="page-subtitle">
-            إدارة بيانات العيادات، المخابر، الصيدليات، والمستشفيات المتعاقدة
+            إدارة بيانات العيادات، المخابر، الصيدليات، والمستشفيات مع إمكانية تزويدها بحسابات الدخول للبوابة
           </p>
         </div>
 
@@ -138,46 +187,41 @@ export const ClientsPage = () => {
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
+      {/* Search Bar Card */}
       <div className="card" style={{ marginBottom: '1.5rem' }}>
         <div className="card-body" style={{ padding: '1rem 1.25rem' }}>
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <div style={{ position: 'relative', flex: 1, maxWidth: '420px' }}>
-              <input
-                type="text"
-                placeholder="بحث بالاسم، الكود التعريفي، المسؤول، أو البلدية..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="form-input"
-                style={{ paddingRight: '2.5rem' }}
-              />
-              <Search
-                size={16}
-                color="#94a3b8"
-                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
-              />
-            </div>
-            <div style={{ color: '#64748b', fontSize: '0.85rem' }}>
-              إجمالي النتائج: <strong>{filteredClients.length}</strong> منشأة
-            </div>
+          <div style={{ position: 'relative' }}>
+            <Search
+              size={16}
+              color="#64748b"
+              style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
+            />
+            <input
+              type="text"
+              placeholder="البحث باسم المنشأة، كود العميل، اسم الطبيب، أو البلدية..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="form-input"
+              style={{ paddingRight: '36px' }}
+            />
           </div>
         </div>
       </div>
 
-      {/* Table Card */}
+      {/* Clients Table Card */}
       <div className="card">
         <div style={{ padding: 0 }}>
           <table className="data-table">
             <thead>
               <tr>
-                <th>كود المنشأة</th>
+                <th>كود العميل</th>
                 <th>اسم المنشأة الصحية</th>
-                <th>النوع</th>
-                <th>المسؤول المباشر</th>
-                <th>الهاتف</th>
-                <th>المدينة</th>
+                <th>الصنف</th>
+                <th>المسؤول</th>
+                <th>رقم الهاتف</th>
+                <th>البلدية</th>
                 <th>الحالة</th>
-                <th>إجراءات</th>
+                <th>إجراءات وحساب البوابة</th>
               </tr>
             </thead>
             <tbody>
@@ -208,6 +252,14 @@ export const ClientsPage = () => {
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: '6px' }}>
+                        <button
+                          onClick={() => handleOpenAccountModal(client)}
+                          className="btn btn-accent btn-sm"
+                          title="إنشاء حساب دخول للبوابة"
+                        >
+                          <Key size={13} />
+                          <span>حساب البوابة</span>
+                        </button>
                         <button
                           onClick={() => setSelectedClient(client)}
                           className="btn btn-secondary btn-sm"
@@ -335,29 +387,17 @@ export const ClientsPage = () => {
           </div>
 
           <div className="form-group">
-            <label className="form-label">العنوان الجغرافي التفصيلي</label>
+            <label className="form-label required">العنوان الدقيق للمنشأة</label>
             <input
               type="text"
+              required
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
               className="form-input"
             />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem' }}>
-            <input
-              type="checkbox"
-              id="is_active"
-              checked={formData.is_active}
-              onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-              style={{ accentColor: '#0f766e', width: '16px', height: '16px' }}
-            />
-            <label htmlFor="is_active" style={{ fontSize: '0.88rem', fontWeight: 600, color: '#334155', cursor: 'pointer' }}>
-              الحساب نشط ويحق له طلبات الجمع واستخراج الشهادات
-            </label>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
@@ -370,38 +410,140 @@ export const ClientsPage = () => {
               className="btn btn-primary"
             >
               <Save size={16} />
-              <span>{editingClient ? 'تحديث البيانات' : 'حفظ المنشأة'}</span>
+              <span>{editingClient ? 'تحديث البيانات' : 'حفظ وتسجيل'}</span>
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* View Details Modal */}
+      {/* Create Portal User Modal */}
+      {accountModalClient && (
+        <Modal
+          isOpen={Boolean(accountModalClient)}
+          onClose={() => setAccountModalClient(null)}
+          title={`إنشاء حساب دخول للبوابة: ${accountModalClient.facility_name}`}
+          maxWidth="540px"
+        >
+          <form onSubmit={handleCreateClientAccount} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div style={{ background: '#f0fdfa', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid #ccfbf1', fontSize: '0.88rem', color: '#0f766e' }}>
+              <div style={{ fontWeight: 700 }}>المنشأة المستفيدة: {accountModalClient.facility_name}</div>
+              <div style={{ fontSize: '0.8rem', marginTop: '2px' }}>الكود: {accountModalClient.client_code} | البلدية: {accountModalClient.city}</div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label required">اسم المستخدم لتسجيل الدخول (Username)</label>
+              <input
+                type="text"
+                required
+                value={accountForm.username}
+                onChange={(e) => setAccountForm({ ...accountForm, username: e.target.value })}
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label required">كلمة المرور الأولية للعميل</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                placeholder="أدخل كلمة المرور (6 خانات على الأقل)"
+                value={accountForm.password}
+                onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label required">اسم الطبيب أو المسؤول المعني بالحساب</label>
+              <input
+                type="text"
+                required
+                value={accountForm.full_name}
+                onChange={(e) => setAccountForm({ ...accountForm, full_name: e.target.value })}
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label">البريد الإلكتروني</label>
+                <input
+                  type="email"
+                  value={accountForm.email}
+                  onChange={(e) => setAccountForm({ ...accountForm, email: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">رقم الهاتف</label>
+                <input
+                  type="tel"
+                  value={accountForm.phone}
+                  onChange={(e) => setAccountForm({ ...accountForm, phone: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <button
+                type="button"
+                onClick={() => setAccountModalClient(null)}
+                className="btn btn-secondary"
+              >
+                إلغاء
+              </button>
+              <button
+                type="submit"
+                disabled={accountLoading}
+                className="btn btn-primary"
+              >
+                <Key size={15} />
+                <span>{accountLoading ? 'جاري الإنشاء...' : 'إنشاء وتفعيل حساب العميل'}</span>
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
+
+      {/* View Client Details Modal */}
       {selectedClient && (
         <Modal
           isOpen={Boolean(selectedClient)}
           onClose={() => setSelectedClient(null)}
-          title={`تفاصيل المنشأة: ${selectedClient.facility_name}`}
+          title={`بطاقة المنشأة: ${selectedClient.facility_name}`}
+          maxWidth="600px"
         >
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
             <div style={{ padding: '0.85rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '0.8rem' }}>الكود التعريفي:</span>
-              <p style={{ margin: '4px 0 0', fontWeight: 700, fontFamily: 'var(--font-latin)' }}>{selectedClient.client_code}</p>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>كود المنشأة:</span>
+              <p style={{ margin: '4px 0 0', fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
+                {selectedClient.client_code}
+              </p>
             </div>
 
             <div style={{ padding: '0.85rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '0.8rem' }}>نوع النشاط:</span>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>الصنف والنشاط:</span>
               <p style={{ margin: '4px 0 0', fontWeight: 700 }}>{selectedClient.facility_type}</p>
             </div>
 
             <div style={{ padding: '0.85rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '0.8rem' }}>رقم الهاتف:</span>
-              <p style={{ margin: '4px 0 0', fontWeight: 700, fontFamily: 'var(--font-latin)' }}>{selectedClient.phone}</p>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>الطبيب / المسؤول:</span>
+              <p style={{ margin: '4px 0 0', fontWeight: 600 }}>{selectedClient.contact_person}</p>
             </div>
 
             <div style={{ padding: '0.85rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-              <span style={{ color: '#64748b', fontSize: '0.8rem' }}>العنوان والبلدية:</span>
-              <p style={{ margin: '4px 0 0' }}>{selectedClient.address || '-'} ({selectedClient.city})</p>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>رقم الهاتف:</span>
+              <p style={{ margin: '4px 0 0', fontWeight: 600, fontFamily: 'var(--font-latin)' }}>{selectedClient.phone}</p>
+            </div>
+
+            <div style={{ gridColumn: '1 / -1', padding: '0.85rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>العنوان والموقع:</span>
+              <p style={{ margin: '4px 0 0', fontWeight: 600 }}>
+                {selectedClient.address} - {selectedClient.city} ({selectedClient.state})
+              </p>
             </div>
           </div>
         </Modal>
