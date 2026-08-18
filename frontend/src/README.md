@@ -1,0 +1,18 @@
+# الكود المصدري للواجهة الأمامية (Frontend Source Code)
+
+يحتوي هذا المجلد على الكود المصدري الكامل لتطبيق React (الخدمات، السياق، المكونات، والشاشات).
+
+---
+
+## 📁 دليل الملفات والمجلدات:
+
+| الملف / المجلد | الوصف والمسؤولية |
+| :--- | :--- |
+| [`main.jsx`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/main.jsx) | نقطة انطلاق التطبيق وتثبيته في الـ DOM. |
+| [`App.jsx`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/App.jsx) | المكون الرئيسي ومصفوفة مسارات التطبيق وحماية الأدوار. |
+| [`api/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/api/README.md) | عميل Axios المركزي مع حقن توكن الـ JWT وتجديده التلقائي. |
+| [`context/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/context/README.md) | سياق المصادقة وإدارة الجلسات والأدوار (`AuthContext`). |
+| [`services/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/services/README.md) | طبقة دوال الاتصال بكافة مسارات الخادم الخلفي (API Services). |
+| [`components/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/components/README.md) | المكونات المشتركة، النوافذ، لوحة التوقيع، والقوائم والتخطيط. |
+| [`pages/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/pages/README.md) | شاشات التطبيق الكاملة (العامة، الإدارة، السائق، وبوابة العميل). |
+| [`README.md`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/README.md) | توثيق المجلد ومسؤولياته. |

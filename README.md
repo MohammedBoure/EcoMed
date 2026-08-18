@@ -19,6 +19,7 @@
 | [`database/base/`](file:///C:/Users/moham/Desktop/New%20folder/database/base/README.md) | طبقة الاتصال الأساسية، الـ Connection Pool، وهياكل الجداول (DDL) وفحص البصمة. |
 | [`schemas/`](file:///C:/Users/moham/Desktop/New%20folder/schemas/README.md) | نماذج تدقيق البيانات (Pydantic Request & Response Schemas). |
 | [`api/`](file:///C:/Users/moham/Desktop/New%20folder/api/README.md) | موجهات واجهات برمجة التطبيقات (API Routers). |
+| [`frontend/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/README.md) | تطبيق الواجهة الأمامية الشامل المبني بـ React 18 و Vite. |
 | [`utils/`](file:///C:/Users/moham/Desktop/New%20folder/utils/README.md) | أدوات توليد رموز الاستجابة السريعة (QR Code) وتصدير مستندات PDF. |
 | [`text.txt`](file:///C:/Users/moham/Desktop/New%20folder/text.txt) | المسودة والمتطلبات الوظيفية الشاملة للمنظومة. |
 | [`medical_waste_platform_plan.pdf`](file:///C:/Users/moham/Desktop/New%20folder/medical_waste_platform_plan.pdf) | ملف الـ PDF الأصلي لخطة المنظومة الرقمية. |
@@ -26,23 +27,26 @@
 
 ---
 
-## 🚀 كيفية تشغيل الخادم والواجهات التفاعلية
+## 🚀 كيفية تشغيل المشروع
 
-### 1. تثبيت الاعتماديات (Dependencies)
+### 1. تشغيل الخادم الخلفي (Backend Server)
 ```bash
+# تثبيت الحزم
 pip install -r requirements.txt
-```
 
-### 2. تشغيل الخادم (Start Development Server)
-```bash
+# تشغيل الخادم
 python run.py
-# أو
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
-
-### 3. التوثيق التفاعلي للـ API (Interactive API Docs)
 - **Swagger UI**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 - **ReDoc**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+
+### 2. تشغيل الواجهة الأمامية (React Frontend)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+- **رابط الواجهة الأمامية**: [http://localhost:5173](http://localhost:5173)
 
 ---
 
