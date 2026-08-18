@@ -180,7 +180,7 @@ class SchemaInitializer:
             # 2. إنشاء عميلين تجريبيين (مخبر تحاليل + عيادة خاصة)
             cursor.execute(
                 """
-                INSERT IGNORE INTO Clients (id, client_code, facility_name, facility_type, contact_person, phone, email, address, city, state_wilaya, account_balance, is_active)
+                INSERT IGNORE INTO Clients (id, client_code, facility_name, facility_type, director_name, phone, email, address, city, state_wilaya, account_balance, is_active)
                 VALUES 
                 (1, 'LAB-JIJ-001', 'مخبر الشفاء للتحاليل الطبية والبيولوجية', 'LABORATORY', 'د. سمير بن عيسى', '0550112233', 'contact@labchifa.dz', 'شارع فلسطين، وسط المدينة', 'جيجل', 'Jijel', 24000.00, TRUE),
                 (2, 'CLN-JIJ-002', 'عيادة النور للجراحة التخصصية', 'CLINIC', 'د. كريم بلقاسم', '0550445566', 'contact@cliniquenoor.dz', 'حي العقيد لطفي، المجمع الطبي', 'جيجل', 'Jijel', 0.00, TRUE);
@@ -210,8 +210,8 @@ class SchemaInitializer:
             # 5. إنشاء اتفاقية سنوية نشطة للمخبر
             cursor.execute(
                 """
-                INSERT IGNORE INTO Conventions (id, convention_number, client_id, start_date, end_date, pricing_plan_id, status, is_signed)
-                VALUES (1, 'CONV-2026-LAB-01', 1, '2026-01-01', '2026-12-31', 2, 'ACTIVE', TRUE);
+                INSERT IGNORE INTO Conventions (id, convention_number, client_id, start_date, end_date, pricing_plan_id, status)
+                VALUES (1, 'CONV-2026-LAB-01', 1, '2026-01-01', '2026-12-31', 2, 'ACTIVE');
                 """
             )
         except Exception as e:
