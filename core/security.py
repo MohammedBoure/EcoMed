@@ -50,9 +50,12 @@ def verify_token(token: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+_USER_CACHE: Dict[int, tuple] = {}  # {user_id: (user_obj, expire_timestamp)}
+
+
 def get_current_user(token: Optional[str] = Depends(oauth2_scheme)) -> Dict[str, Any]:
     """
-    Dependency للحصول على المستخدم الحالي والتحقق من صحة حسابه وصلاحياته.
+    Dependency للحصول على المستخدم الحالي والتحقق من صحة حسابه وصلاحياته مع كاش ذكي للطلبات المتزامنة.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -70,13 +73,23 @@ def get_current_user(token: Optional[str] = Depends(oauth2_scheme)) -> Dict[str,
     if not user_id:
         raise credentials_exception
 
-    user = data_manager.users.get_user_by_id(int(user_id))
+    uid = int(user_id)
+    now = datetime.utcnow().timestamp()
+
+    # فحص الكاش الداخلي للطلبات المتزامنة (TTL 4 ثواني)
+    if uid in _USER_CACHE:
+        cached_user, expire_at = _USER_CACHE[uid]
+        if now < expire_at:
+            return cached_user
+
+    user = data_manager.users.get_user_by_id(uid)
     if not user or not user.get("is_active"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="الحساب غير موجود أو تم تعطيله",
         )
 
+    _USER_CACHE[uid] = (user, now + 4.0)
     return user
 
 

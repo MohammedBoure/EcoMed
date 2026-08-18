@@ -1,18 +1,19 @@
 """
 database/base/connection.py
 ---------------------------
-إدارة Connection Pool (mysql-connector) ومحرك SQLAlchemy.
-مسؤول حصرياً عن الاتصال بقاعدة بيانات MySQL وإنشاء الجلسات وإدارتها بأمان وبأعلى أداء ممكن.
+إدارة مجمّع الاتصالات عالي الأداء (Resilient Dynamic Connection Pool) ومحرك SQLAlchemy.
+مسؤول عن إنشاء الجلسات وإدارتها بأمان ومنع استنفاد الاتصالات (Pool Exhaustion) عبر التوسع الديناميكي وقوائم الانتظار الآمنة.
 """
 
 import os
+import queue
 import logging
+import threading
 import urllib.parse
 from contextlib import contextmanager
 from typing import Generator, Dict, Any, Optional
 
 import mysql.connector
-from mysql.connector import pooling
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from dotenv import load_dotenv
@@ -22,44 +23,123 @@ from .config import get_external_path
 logger = logging.getLogger("ECOMED_DB")
 
 
-class ConnectionManager:
+class ResilientDynamicPool:
     """
-    يدير Connection Pool و SQLAlchemy Engine لنظام معالجة النفايات الطبية بأداء عالي.
-    يُستخدم داخل كلاس Database فقط لضمان سلامة الجلسات وإعادة استخدام الاتصالات.
+    مجمّع اتصالات ذكي وعالي المرونة:
+    - ينشئ الاتصالات عند الطلب دون إبطاء الإقلاع (Lazy On-Demand).
+    - يتوسع ديناميكياً حتى الحد الأقصى (max_size) عند وصول طلبات متزامنة في نفس اللحظة.
+    - يحتوي على آلية انتظار آمنة عبر Thread-Safe Queue تمنع حدوث خطأ 'Pool Exhausted'.
+    - يفحص الاتصال تلقائياً ويعيد بناء الاتصالات المنقطعة (Self-Healing).
     """
 
-    _pool: Optional[pooling.MySQLConnectionPool] = None
+    def __init__(self, db_config: Dict[str, Any], min_size: int = 5, max_size: int = 35, timeout: float = 12.0):
+        self.db_config = db_config
+        self.min_size = min_size
+        self.max_size = max_size
+        self.timeout = timeout
+        self._pool_queue: queue.Queue = queue.Queue(maxsize=max_size)
+        self._lock = threading.Lock()
+        self._total_connections = 0
+
+    def _create_raw_connection(self) -> mysql.connector.connection.MySQLConnection:
+        """إنشاء اتصال مباشر جديد بقاعدة البيانات."""
+        clean_cfg = {k: v for k, v in self.db_config.items() if k not in ("pool_name", "pool_size")}
+        clean_cfg["use_pure"] = True
+        clean_cfg.setdefault("connection_timeout", 5)
+        clean_cfg.setdefault("autocommit", False)
+        return mysql.connector.connect(**clean_cfg)
+
+    def get_connection(self) -> mysql.connector.connection.MySQLConnection:
+        """الحصول على اتصال متاح أو إنشاء اتصال إضافي حتى الحد الأقصى."""
+        # 1. محاولة جلب اتصال خامل مسبقاً من المجمّع
+        while True:
+            try:
+                conn = self._pool_queue.get_nowait()
+                try:
+                    if conn.is_connected():
+                        return conn
+                except Exception:
+                    pass
+                # الاتصال ميت أو مغلق -> إغلاقه وتقليص العداد
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+                with self._lock:
+                    self._total_connections = max(0, self._total_connections - 1)
+            except queue.Empty:
+                break
+
+        # 2. إذا لم يتوفر اتصال خامل وكان العداد أقل من الحد الأقصى -> إنشاء اتصال فوري
+        with self._lock:
+            if self._total_connections < self.max_size:
+                try:
+                    conn = self._create_raw_connection()
+                    self._total_connections += 1
+                    return conn
+                except Exception as err:
+                    logger.error(f"❌ Failed creating dynamic MySQL connection: {err}")
+                    raise
+
+        # 3. إذا وصل المجمّع للحد الأقصى (جميع الاتصالات مشغولة) -> الانتظار في الطابور بدلاً من الانهيار
+        try:
+            conn = self._pool_queue.get(timeout=self.timeout)
+            if not conn.is_connected():
+                conn = self._create_raw_connection()
+            return conn
+        except queue.Empty:
+            logger.error(f"❌ Pool timeout ({self.timeout}s): all {self.max_size} connections busy.")
+            raise mysql.connector.errors.PoolError("Connection pool queue timeout; server busy")
+
+    def release_connection(self, conn: Optional[mysql.connector.connection.MySQLConnection]) -> None:
+        """إرجاع الاتصال إلى المجمّع لإعادة استخدامه فوراً."""
+        if not conn:
+            return
+
+        try:
+            if conn.is_connected():
+                try:
+                    self._pool_queue.put_nowait(conn)
+                    return
+                except queue.Full:
+                    pass
+        except Exception:
+            pass
+
+        # إذا تعذر إرجاعه أو كان المجمّع ممتلئاً -> إغلاق الاتصال بأمان
+        try:
+            conn.close()
+        except Exception:
+            pass
+        with self._lock:
+            self._total_connections = max(0, self._total_connections - 1)
+
+
+class ConnectionManager:
+    """
+    يدير مجمّع الاتصالات ومحرك SQLAlchemy لنظام معالجة النفايات الطبية بأداء عالي.
+    """
+
+    _pool: Optional[ResilientDynamicPool] = None
     _engine: Optional[Engine] = None
 
     def __init__(self, db_config: Dict[str, Any]):
         self.db_config = db_config
         self._init_pool()
 
-    # ── Connection Pool (سريع وخفيف) ──────────────────────────────────────────
     def _init_pool(self) -> None:
         if ConnectionManager._pool is not None:
             return
-        try:
-            pool_name = self.db_config.get("pool_name", "ecomed_pool")
-            pool_size = int(self.db_config.get("pool_size", 5))
-            
-            clean_cfg = {k: v for k, v in self.db_config.items() if k not in ("pool_name", "pool_size")}
-            clean_cfg.setdefault("connection_timeout", 5)
-            
-            ConnectionManager._pool = pooling.MySQLConnectionPool(
-                pool_name=pool_name,
-                pool_size=pool_size,
-                pool_reset_session=True,
-                use_pure=True,
-                autocommit=False,
-                **clean_cfg,
-            )
-            logger.info(f"🚀 MySQL Connection Pool '{pool_name}' initialized with size {pool_size}.")
-        except Exception as e:
-            logger.error(f"❌ Failed to initialize MySQL Connection Pool: {e}")
-            raise
+        pool_size = int(self.db_config.get("pool_size", 5))
+        max_size = max(35, pool_size * 4)
+        ConnectionManager._pool = ResilientDynamicPool(
+            self.db_config,
+            min_size=pool_size,
+            max_size=max_size,
+            timeout=15.0,
+        )
+        logger.info(f"🚀 EcoMed Resilient Pool initialized (min={pool_size}, max={max_size}).")
 
-    # ── SQLAlchemy Engine (تحميل كسول عند الطلب Lazy) ─────────────────────────
     @property
     def engine(self) -> Engine:
         if ConnectionManager._engine is not None:
@@ -75,7 +155,7 @@ class ConnectionManager:
             ConnectionManager._engine = create_engine(
                 url,
                 pool_size=5,
-                max_overflow=10,
+                max_overflow=20,
                 pool_recycle=3600,
                 pool_pre_ping=True,
             )
@@ -85,13 +165,12 @@ class ConnectionManager:
             logger.error(f"❌ Failed to create SQLAlchemy Engine: {e}")
             raise
 
-    # ── Context Manager (Safe Connection with Auto-Commit / Rollback) ───────────
     @contextmanager
     def get_db_connection(self) -> Generator[mysql.connector.connection.MySQLConnection, None, None]:
         """
-        مدير سياق (Context Manager) آمن وعالي الأداء لجلسات قاعدة البيانات.
+        مدير سياق (Context Manager) فائق الأداء والأمان.
         يقوم بعمل Commit تلقائي عند النجاح و Rollback عند حدوث أي خطأ،
-        مع إعادة الاتصال تلقائياً للـ Pool في كتلة finally.
+        مع إرجاع الاتصال للمجمّع تلقائياً دون أي تسريب.
         """
         conn = None
         try:
@@ -115,13 +194,11 @@ class ConnectionManager:
                     pass
             raise
         finally:
-            if conn and conn.is_connected():
-                conn.close()
+            if conn:
+                ConnectionManager._pool.release_connection(conn)
 
     def get_raw_connection(self):
-        """
-        الحصول على اتصال خام مباشر من الـ Pool (المستدعي مسؤول عن إغلاقه `conn.close()`).
-        """
+        """الحصول على اتصال خام من المجمّع."""
         return ConnectionManager._pool.get_connection()
 
 
