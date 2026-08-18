@@ -2,14 +2,14 @@
 database/base/connection.py
 ---------------------------
 إدارة Connection Pool (mysql-connector) ومحرك SQLAlchemy.
-مسؤول حصرياً عن الاتصال بقاعدة بيانات MySQL وإنشاء الجلسات وإدارتها بأمان عبر الطلبات.
+مسؤول حصرياً عن الاتصال بقاعدة بيانات MySQL وإنشاء الجلسات وإدارتها بأمان وبأعلى أداء ممكن.
 """
 
 import os
 import logging
 import urllib.parse
 from contextlib import contextmanager
-from typing import Generator, Dict, Any
+from typing import Generator, Dict, Any, Optional
 
 import mysql.connector
 from mysql.connector import pooling
@@ -24,27 +24,27 @@ logger = logging.getLogger("ECOMED_DB")
 
 class ConnectionManager:
     """
-    يدير Connection Pool و SQLAlchemy Engine لنظام معالجة النفايات الطبية.
+    يدير Connection Pool و SQLAlchemy Engine لنظام معالجة النفايات الطبية بأداء عالي.
     يُستخدم داخل كلاس Database فقط لضمان سلامة الجلسات وإعادة استخدام الاتصالات.
     """
 
-    _pool: pooling.MySQLConnectionPool = None
-    _engine: Engine = None
+    _pool: Optional[pooling.MySQLConnectionPool] = None
+    _engine: Optional[Engine] = None
 
     def __init__(self, db_config: Dict[str, Any]):
         self.db_config = db_config
         self._init_pool()
-        self._init_engine()
 
-    # ── Connection Pool ────────────────────────────────────────────────────────
+    # ── Connection Pool (سريع وخفيف) ──────────────────────────────────────────
     def _init_pool(self) -> None:
         if ConnectionManager._pool is not None:
             return
         try:
             pool_name = self.db_config.get("pool_name", "ecomed_pool")
-            pool_size = int(self.db_config.get("pool_size", 15))
+            pool_size = int(self.db_config.get("pool_size", 5))
             
             clean_cfg = {k: v for k, v in self.db_config.items() if k not in ("pool_name", "pool_size")}
+            clean_cfg.setdefault("connection_timeout", 5)
             
             ConnectionManager._pool = pooling.MySQLConnectionPool(
                 pool_name=pool_name,
@@ -59,28 +59,28 @@ class ConnectionManager:
             logger.error(f"❌ Failed to initialize MySQL Connection Pool: {e}")
             raise
 
-    # ── SQLAlchemy Engine ─────────────────────────────────────────────────────
-    def _init_engine(self) -> None:
+    # ── SQLAlchemy Engine (تحميل كسول عند الطلب Lazy) ─────────────────────────
+    @property
+    def engine(self) -> Engine:
         if ConnectionManager._engine is not None:
-            self.engine = ConnectionManager._engine
-            return
+            return ConnectionManager._engine
         try:
             user = self.db_config.get("user", "root")
             password = urllib.parse.quote_plus(self.db_config.get("password", ""))
-            host = self.db_config.get("host", "localhost")
+            host = self.db_config.get("host", "127.0.0.1")
             port = self.db_config.get("port", 3306)
             db_name = self.db_config.get("database", "ecomed_db")
 
             url = f"mysql+mysqlconnector://{user}:{password}@{host}:{port}/{db_name}"
             ConnectionManager._engine = create_engine(
                 url,
-                pool_size=int(self.db_config.get("pool_size", 10)),
-                max_overflow=20,
+                pool_size=5,
+                max_overflow=10,
                 pool_recycle=3600,
                 pool_pre_ping=True,
             )
-            self.engine = ConnectionManager._engine
-            logger.info("⚙️ SQLAlchemy Engine initialized successfully.")
+            logger.info("⚙️ SQLAlchemy Engine initialized successfully (on-demand).")
+            return ConnectionManager._engine
         except Exception as e:
             logger.error(f"❌ Failed to create SQLAlchemy Engine: {e}")
             raise
@@ -89,7 +89,7 @@ class ConnectionManager:
     @contextmanager
     def get_db_connection(self) -> Generator[mysql.connector.connection.MySQLConnection, None, None]:
         """
-        مدير سياق (Context Manager) آمن لجلسات قاعدة البيانات.
+        مدير سياق (Context Manager) آمن وعالي الأداء لجلسات قاعدة البيانات.
         يقوم بعمل Commit تلقائي عند النجاح و Rollback عند حدوث أي خطأ،
         مع إعادة الاتصال تلقائياً للـ Pool في كتلة finally.
         """
@@ -134,15 +134,16 @@ def load_db_config() -> dict:
         load_dotenv(env_path)
 
     return {
-        "host": os.getenv("DB_HOST", "localhost"),
+        "host": os.getenv("DB_HOST", "127.0.0.1"),
         "user": os.getenv("DB_USER", "root"),
-        "password": os.getenv("DB_PASSWORD", ""),
+        "password": os.getenv("DB_PASSWORD", "root"),
         "database": os.getenv("DB_NAME", "ecomed_db"),
         "port": int(os.getenv("DB_PORT", 3306)),
         "pool_name": os.getenv("DB_POOL_NAME", "ecomed_pool"),
-        "pool_size": int(os.getenv("DB_POOL_SIZE", 15)),
+        "pool_size": int(os.getenv("DB_POOL_SIZE", 5)),
         "charset": "utf8mb4",
         "collation": "utf8mb4_unicode_ci",
+        "connection_timeout": 5,
     }
 
 
@@ -152,6 +153,7 @@ def ensure_database_exists(db_config: dict) -> None:
     """
     conn_cfg = {k: v for k, v in db_config.items() if k not in ("database", "pool_name", "pool_size")}
     conn_cfg["use_pure"] = True
+    conn_cfg.setdefault("connection_timeout", 5)
     db_name = db_config["database"]
 
     try:
@@ -164,5 +166,4 @@ def ensure_database_exists(db_config: dict) -> None:
             logger.info(f"✅ Database `{db_name}` verified/created successfully.")
     except mysql.connector.Error as err:
         logger.error(f"❌ Could not verify or create database `{db_name}`: {err}")
-        # Not raising fatal if it already exists or permissions allow continuing
         raise
