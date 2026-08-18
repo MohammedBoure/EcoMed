@@ -1,12 +1,27 @@
 /**
  * frontend/src/pages/public/HomePage.jsx
  * --------------------------------------
- * الصفحة الرئيسية والواجهة التعريفية للمنشأة (Public Showcase).
+ * الصفحة الرئيسية والواجهة التعريفية الرسمية للمنظومة والاعتماد البيئي.
  */
 
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { publicService } from '../../services/publicService';
+import {
+  ShieldCheck,
+  FileCheck2,
+  Truck,
+  Flame,
+  Calculator,
+  FileText,
+  Award,
+  CheckCircle2,
+  MapPin,
+  Thermometer,
+  Filter,
+  ArrowLeft,
+  Building2
+} from 'lucide-react';
 
 export const HomePage = () => {
   const [facilityInfo, setFacilityInfo] = useState(null);
@@ -24,113 +39,224 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div style={{ maxWidth: '1100px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
       {/* Hero Section */}
       <section
         style={{
-          background: 'linear-gradient(135deg, #0f5132 0%, #064e3b 100%)',
+          background: 'linear-gradient(135deg, #0a2e26 0%, #0f3d33 60%, #134e42 100%)',
           color: '#ffffff',
-          padding: '3rem 2rem',
-          borderRadius: '12px',
-          marginBottom: '2rem',
-          textAlign: 'center',
+          padding: '3.5rem 2.5rem',
+          borderRadius: '16px',
+          marginBottom: '2.5rem',
+          boxShadow: '0 10px 25px -5px rgba(10, 46, 38, 0.35)',
+          position: 'relative',
+          overflow: 'hidden',
         }}
       >
-        <h1 style={{ fontSize: '2.4rem', margin: '0 0 1rem 0' }}>
-          🌿 المنظومة الرقمية لمعالجة وحرق النفايات الطبية والصيدلانية
-        </h1>
-        <p style={{ fontSize: '1.15rem', maxWidth: '800px', margin: '0 auto 1.5rem auto', color: '#d1fae5', lineHeight: '1.6' }}>
-          حل تقني ولوجستي متكامل يضمن الامتثال البيئي الكامل لجميع المخابر، الصيدليات، والمستشفيات في ولاية جيجل وما جاورها، عبر تتبع رقمي فوري بشهادات إتلاف مشفرة (QR Code).
-        </p>
+        {/* Subtle Decorative Pattern */}
+        <div
+          style={{
+            position: 'absolute',
+            top: '-20%',
+            left: '-10%',
+            width: '400px',
+            height: '400px',
+            borderRadius: '50%',
+            background: 'radial-gradient(circle, rgba(20, 184, 166, 0.15) 0%, rgba(0,0,0,0) 70%)',
+            pointerEvents: 'none',
+          }}
+        />
 
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <Link
-            to="/request-quote"
+        <div style={{ maxWidth: '880px', margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+          <div
             style={{
-              backgroundColor: '#10b981',
-              color: '#ffffff',
-              padding: '10px 24px',
-              borderRadius: '8px',
-              textDecoration: 'none',
-              fontWeight: 'bold',
-              fontSize: '1rem',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              border: '1px solid rgba(255, 255, 255, 0.2)',
+              padding: '0.35rem 1rem',
+              borderRadius: '20px',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              color: '#99f6e4',
+              marginBottom: '1.25rem',
             }}
           >
-            طلب تسعيرة سريعة (Devis en ligne)
-          </Link>
-          <Link
-            to="/calculator"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.15)',
-              color: '#ffffff',
-              border: '1px solid #ffffff',
-              padding: '10px 24px',
-              borderRadius: '8px',
-              textDecoration: 'none',
-              fontWeight: 'bold',
-              fontSize: '1rem',
-            }}
-          >
-            حاسبة التكاليف التقديرية 🧮
-          </Link>
+            <ShieldCheck size={16} />
+            <span>معتمد رسمياً من وزارة البيئة والطاقات المتجددة • DEC-ENV-2024-18-0994</span>
+          </div>
+
+          <h1 style={{ fontSize: '2.5rem', fontWeight: 800, margin: '0 0 1.25rem 0', lineHeight: 1.3, color: '#ffffff' }}>
+            المنظومة الوطنية لمعالجة وحرق النفايات الطبية والصيدلانية
+          </h1>
+
+          <p style={{ fontSize: '1.15rem', color: '#ccfbf1', lineHeight: 1.7, marginBottom: '2rem', maxWidth: '820px', marginInline: 'auto' }}>
+            حل تقني ولوجستي متكامل يضمن الامتثال البيئي الكامل لجميع المخابر، الصيدليات، والمستشفيات،
+            عبر تتبع رقمي فوري مشفر بشهادات إتلاف رسمية (QR Code) لحماية تراخيص المنشآت الصحية.
+          </p>
+
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link
+              to="/request-quote"
+              className="btn btn-accent btn-lg"
+              style={{ boxShadow: '0 4px 12px rgba(13, 148, 136, 0.4)' }}
+            >
+              <FileText size={18} />
+              <span>طلب تسعيرة رسمية (Devis en ligne)</span>
+            </Link>
+
+            <Link
+              to="/calculator"
+              className="btn btn-lg"
+              style={{
+                backgroundColor: 'rgba(255, 255, 255, 0.12)',
+                color: '#ffffff',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+              }}
+            >
+              <Calculator size={18} />
+              <span>حاسبة التكاليف التقديرية</span>
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 3 Main Value Props */}
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-        <div style={{ background: '#ffffff', padding: '1.5rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-          <h3 style={{ color: '#0f5132', marginTop: 0 }}>🛡️ الامتثال القانوني السريع</h3>
-          <p style={{ color: '#475569', lineHeight: '1.5' }}>
-            استخراج شهادات الحرق الرسمية واستمارات التتبع (BSD) بضغطة زر مع رمز QR مشفر للتحقق الفوري أمام مفتشيات الصحة والبيئة.
-          </p>
+      {/* 3 Core Value Pillars */}
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+        <div className="card">
+          <div className="card-body">
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '10px',
+                backgroundColor: '#ecfdf5',
+                color: '#059669',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '1rem',
+              }}
+            >
+              <FileCheck2 size={22} />
+            </div>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a' }}>الامتثال القانوني والرقابي</h3>
+            <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              استخراج شهادات الحرق المعتمدة واستمارات التتبع (BSD) بضغطة زر مع رمز QR مشفر للتحقق الفوري أمام مفتشيات الصحة والبيئة.
+            </p>
+          </div>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '1.5rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-          <h3 style={{ color: '#0f5132', marginTop: 0 }}>🚚 تنظيم لوجستيات الجمع</h3>
-          <p style={{ color: '#475569', lineHeight: '1.5' }}>
-            رقمنة طلبات الاستلام، وتفادي الفوضى في معرفة الأوزان والمواعيد، وتسجيل الوزن الفعلي لحظياً مع التوقيع الإلكتروني.
-          </p>
+        <div className="card">
+          <div className="card-body">
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '10px',
+                backgroundColor: '#f0f9ff',
+                color: '#0284c7',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '1rem',
+              }}
+            >
+              <Truck size={22} />
+            </div>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a' }}>لوجستيات النقل والوزن اللحظي</h3>
+            <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              شاحنات مخصصة ومعزولة لنقل النفايات الخطرة، تسجيل الوزن الموزون فورياً عند استلام الشحنة وتوثيقه بالتوقيع الإلكتروني لمسؤول المنشأة.
+            </p>
+          </div>
         </div>
 
-        <div style={{ background: '#ffffff', padding: '1.5rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-          <h3 style={{ color: '#0f5132', marginTop: 0 }}>📜 تأمين ومتابعة الاشتراكات</h3>
-          <p style={{ color: '#475569', lineHeight: '1.5' }}>
-            إدارة وتجديد الاتفاقيات السنوية وإرسال تنبيهات تلقائية قبل انتهاء العقد بـ 30 يوماً لتفادي تعطل ترخيص العميل الصحي.
-          </p>
+        <div className="card">
+          <div className="card-body">
+            <div
+              style={{
+                width: '44px',
+                height: '44px',
+                borderRadius: '10px',
+                backgroundColor: '#fff7ed',
+                color: '#ea580c',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginBottom: '1rem',
+              }}
+            >
+              <Flame size={22} />
+            </div>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a' }}>معالجة حرارية متطورة (+1200°C)</h3>
+            <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.6 }}>
+              محرقة مزدوجة الحجرات تخضع للرقابة الحرارية الدائمة وفلاتر خزفية لمعالجة الغازات والانبعاثات وفق أعلى المعايير الدولية والبيئية.
+            </p>
+          </div>
         </div>
       </section>
 
       {/* Technical Specifications */}
       {facilityInfo && (
-        <section style={{ background: '#ffffff', padding: '2rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', marginBottom: '2.5rem' }}>
-          <h2 style={{ color: '#0f172a', borderBottom: '2px solid #0f5132', paddingBottom: '0.5rem', marginTop: 0 }}>
-            🏭 المواصفات التقنية والاعتمادات الرسمية
-          </h2>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.2rem', marginTop: '1rem' }}>
-            <div>
-              <strong>الاعتماد البيئي:</strong>
-              <p style={{ margin: '4px 0', color: '#047857' }}>{facilityInfo.official_accreditation}</p>
+        <section className="card" style={{ marginBottom: '2.5rem' }}>
+          <div className="card-header">
+            <div className="card-header-title">
+              <Award size={20} color="#0f766e" />
+              <span>المواصفات التقنية والاعتمادات الرسمية للمحرقة</span>
             </div>
-            <div>
-              <strong>طراز المحرقة:</strong>
-              <p style={{ margin: '4px 0', color: '#475569' }}>{facilityInfo.incinerator_tech?.model}</p>
-            </div>
-            <div>
-              <strong>درجة حرارة غرفة الاحتراق الثانوية:</strong>
-              <p style={{ margin: '4px 0', color: '#b91c1c', fontWeight: 'bold' }}>{facilityInfo.incinerator_tech?.secondary_chamber_temp}</p>
-            </div>
-            <div>
-              <strong>كفاءة الفلاتر ومعالجة الدخان:</strong>
-              <p style={{ margin: '4px 0', color: '#047857' }}>{facilityInfo.incinerator_tech?.smoke_filtration}</p>
-            </div>
+            <span className="badge badge-success">
+              <span className="badge-dot"></span>
+              <span>مطابق لمعايير ISO 14001</span>
+            </span>
           </div>
 
-          <div style={{ marginTop: '1.5rem', background: '#f8fafc', padding: '1rem', borderRadius: '8px' }}>
-            <strong>نطاق التغطية الجغرافي:</strong>
-            <p style={{ margin: '4px 0 0 0', color: '#334155' }}>
-              {facilityInfo.coverage_regions?.join(' • ')}
-            </p>
+          <div className="card-body">
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem' }}>
+              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
+                  <ShieldCheck size={16} color="#059669" />
+                  <span>الاعتماد البيئي الحكومي:</span>
+                </div>
+                <strong style={{ color: '#0f766e', fontSize: '1rem' }}>{facilityInfo.official_accreditation}</strong>
+              </div>
+
+              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
+                  <Building2 size={16} color="#0284c7" />
+                  <span>طراز المحرقة المعتمد:</span>
+                </div>
+                <strong style={{ color: '#0f172a', fontSize: '1rem' }}>{facilityInfo.incinerator_tech?.model}</strong>
+              </div>
+
+              <div style={{ padding: '1rem', backgroundColor: '#fff7ed', borderRadius: '8px', border: '1px solid #fed7aa' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#9a3412', fontSize: '0.85rem', marginBottom: '4px' }}>
+                  <Thermometer size={16} color="#ea580c" />
+                  <span>حرارة الحجرة الثانوية:</span>
+                </div>
+                <strong style={{ color: '#ea580c', fontSize: '1.1rem', fontFamily: 'var(--font-latin)' }}>
+                  {facilityInfo.incinerator_tech?.secondary_chamber_temp}
+                </strong>
+              </div>
+
+              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
+                  <Filter size={16} color="#0f766e" />
+                  <span>فلاتر معالجة الانبعاثات:</span>
+                </div>
+                <strong style={{ color: '#0f172a', fontSize: '1rem' }}>{facilityInfo.incinerator_tech?.smoke_filtration}</strong>
+              </div>
+            </div>
+
+            <div style={{ marginTop: '1.5rem', background: '#f0fdfa', border: '1px solid #ccfbf1', padding: '1rem 1.25rem', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+              <MapPin size={20} color="#0f766e" style={{ flexShrink: 0 }} />
+              <div>
+                <strong style={{ color: '#0f766e', fontSize: '0.9rem' }}>نطاق التغطية والجمع الميداني:</strong>
+                <p style={{ margin: '2px 0 0 0', color: '#134e42', fontSize: '0.88rem' }}>
+                  {facilityInfo.coverage_regions?.join(' • ')}
+                </p>
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -139,3 +265,4 @@ export const HomePage = () => {
 };
 
 export default HomePage;
+

@@ -8,6 +8,23 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dashboardService } from '../../services/dashboardService';
 import StatusBadge from '../../components/common/StatusBadge';
+import {
+  Building2,
+  Plus,
+  FileText,
+  Flame,
+  CreditCard,
+  Archive,
+  Award,
+  Receipt,
+  Truck,
+  Calendar,
+  CheckCircle2,
+  ArrowUpRight,
+  RefreshCw,
+  MapPin,
+  Clock
+} from 'lucide-react';
 
 export const ClientPortalPage = () => {
   const [data, setData] = useState(null);
@@ -30,172 +47,227 @@ export const ClientPortalPage = () => {
   };
 
   if (loading) {
-    return <div>جاري تحميل بوابة المنشأة الصحية...</div>;
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '0.75rem', color: '#64748b' }}>
+        <RefreshCw size={20} className="spin" />
+        <span>جاري تحميل بوابة المنشأة الصحية...</span>
+      </div>
+    );
   }
 
   const facility = data?.facility || {};
   const convention = data?.convention || {};
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
+    <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
       {/* Header Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #0f5132 0%, #064e3b 100%)',
+          background: 'linear-gradient(135deg, #0a2e26 0%, #0f3d33 60%, #134e42 100%)',
           color: '#ffffff',
-          padding: '1.8rem 2rem',
-          borderRadius: '12px',
-          marginBottom: '1.5rem',
+          padding: '2rem 2.25rem',
+          borderRadius: '16px',
+          marginBottom: '2rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexWrap: 'wrap',
-          gap: '1rem',
+          gap: '1.25rem',
+          boxShadow: '0 4px 20px -2px rgba(10, 46, 38, 0.25)',
         }}
       >
         <div>
-          <span style={{ background: 'rgba(255,255,255,0.2)', padding: '3px 8px', borderRadius: '4px', fontSize: '0.85rem' }}>
+          <span
+            style={{
+              background: 'rgba(255, 255, 255, 0.15)',
+              padding: '3px 10px',
+              borderRadius: '4px',
+              fontSize: '0.82rem',
+              fontWeight: 600,
+              color: '#99f6e4',
+              fontFamily: 'var(--font-latin)',
+            }}
+          >
             كود المنشأة: {facility.client_code}
           </span>
-          <h2 style={{ margin: '8px 0 4px 0', fontSize: '1.8rem' }}>{facility.facility_name}</h2>
-          <p style={{ margin: 0, color: '#d1fae5', fontSize: '0.95rem' }}>
-            📍 {facility.address} - {facility.city} | مسؤول: {facility.director_name || 'طاقم المنشأة'}
+          <h1 style={{ margin: '8px 0 6px 0', fontSize: '1.8rem', fontWeight: 800, color: '#ffffff' }}>
+            {facility.facility_name}
+          </h1>
+          <p style={{ margin: 0, color: '#ccfbf1', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <MapPin size={14} color="#5eead4" />
+            <span>{facility.address} - {facility.city} | مسؤول: {facility.director_name || 'طاقم المنشأة'}</span>
           </p>
         </div>
 
         <Link
           to="/client/new-pickup"
-          style={{
-            backgroundColor: '#10b981',
-            color: '#ffffff',
-            padding: '12px 24px',
-            borderRadius: '8px',
-            textDecoration: 'none',
-            fontWeight: 'bold',
-            fontSize: '1rem',
-          }}
+          className="btn btn-accent btn-lg"
+          style={{ boxShadow: '0 4px 12px rgba(13, 148, 136, 0.4)' }}
         >
-          ➕ طلب جمع نفايات جديد
+          <Plus size={18} />
+          <span>طلب جمع نفايات جديد</span>
         </Link>
       </div>
 
-      {/* 3 Metric Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+      {/* 3 Metric Cards Grid */}
+      <div className="kpi-grid" style={{ marginBottom: '2rem' }}>
         {/* Convention Status Card */}
-        <div style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', borderRight: '4px solid #0f5132' }}>
-          <span style={{ color: '#64748b', fontSize: '0.85rem' }}>حالة الاتفاقية السنوية:</span>
-          <div style={{ margin: '6px 0' }}>
-            <StatusBadge status={convention.status || 'ACTIVE'} />
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-label">حالة الاتفاقية السنوية</span>
+            <div className="kpi-icon-badge emerald">
+              <FileText size={20} />
+            </div>
           </div>
-          <p style={{ margin: '4px 0', fontSize: '0.9rem', color: '#0f172a' }}>
-            رقم العقد: <strong>{convention.convention_number || 'CONV-2026-001'}</strong>
-          </p>
-          <small style={{ color: convention.days_remaining <= 30 ? '#dc2626' : '#047857', fontWeight: 'bold' }}>
-            ينتهي خلال: {convention.days_remaining || 180} يوماً ({convention.end_date})
-          </small>
+          <div>
+            <div style={{ marginBottom: '6px' }}>
+              <StatusBadge status={convention.status || 'ACTIVE'} />
+            </div>
+            <div style={{ fontSize: '0.85rem', color: '#0f172a', fontWeight: 600 }}>
+              عقد رقم: <span style={{ fontFamily: 'var(--font-latin)' }}>{convention.convention_number || 'CONV-2026-001'}</span>
+            </div>
+            <div style={{ fontSize: '0.8rem', color: convention.days_remaining <= 30 ? '#dc2626' : '#059669', fontWeight: 700, marginTop: '4px' }}>
+              ينتهي خلال: {convention.days_remaining || 180} يوماً ({convention.end_date})
+            </div>
+          </div>
         </div>
 
         {/* Total Destroyed Waste */}
-        <div style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', borderRight: '4px solid #0284c7' }}>
-          <span style={{ color: '#64748b', fontSize: '0.85rem' }}>إجمالي النفايات المعالجة والمحروقة:</span>
-          <h3 style={{ margin: '6px 0 0 0', fontSize: '1.6rem', color: '#0284c7' }}>
-            {Number(data?.total_destroyed_waste_kg || 0).toLocaleString()} <span style={{ fontSize: '0.9rem' }}>KG</span>
-          </h3>
-          <small style={{ color: '#64748b' }}>حرق معتمد في درجة حرارة +1200°C</small>
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-label">إجمالي النفايات المعالجة والمحروقة</span>
+            <div className="kpi-icon-badge sky">
+              <Flame size={20} />
+            </div>
+          </div>
+          <div>
+            <div className="kpi-value" style={{ color: '#0284c7' }}>
+              {Number(data?.total_destroyed_waste_kg || 0).toLocaleString()}
+              <span className="kpi-unit">KG</span>
+            </div>
+            <div className="kpi-subtext positive">
+              <CheckCircle2 size={13} />
+              <span>معالجة حرارية معتمدة +1200°C</span>
+            </div>
+          </div>
         </div>
 
         {/* Financial Balance */}
-        <div style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', borderRight: '4px solid #dc2626' }}>
-          <span style={{ color: '#64748b', fontSize: '0.85rem' }}>الرصيد المالي الحالي المستحق:</span>
-          <h3 style={{ margin: '6px 0 0 0', fontSize: '1.6rem', color: '#dc2626' }}>
-            {Number(data?.account_balance || 0).toLocaleString()} <span style={{ fontSize: '0.9rem' }}>دج</span>
-          </h3>
-          <Link to="/client/statement" style={{ color: '#0f5132', fontSize: '0.85rem', textDecoration: 'none', fontWeight: 'bold' }}>
-            عرض كشف الحساب ↗
-          </Link>
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-label">الرصيد المالي الحالي المستحق</span>
+            <div className="kpi-icon-badge rose">
+              <CreditCard size={20} />
+            </div>
+          </div>
+          <div>
+            <div className="kpi-value" style={{ color: '#e11d48' }}>
+              {Number(data?.account_balance || 0).toLocaleString()}
+              <span className="kpi-unit">دج</span>
+            </div>
+            <div className="kpi-subtext">
+              <Link to="/client/statement" style={{ color: '#0f766e', fontWeight: 600, textDecoration: 'none' }}>
+                عرض كشف الحساب والفوترة ↗
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Quick Access Tiles */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        <Link
-          to="/client/new-pickup"
-          style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', textDecoration: 'none', color: '#0f172a', border: '1px solid #e2e8f0' }}
-        >
-          <span style={{ fontSize: '1.5rem' }}>🚚</span>
-          <h4 style={{ margin: '8px 0 4px 0', color: '#0f5132' }}>طلب جمع نفايات</h4>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>إرسال شاحنة لاستلام النفايات الطبية في موعد محدد.</p>
+        <Link to="/client/new-pickup" className="card" style={{ textDecoration: 'none' }}>
+          <div className="card-body" style={{ padding: '1.25rem' }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#f0fdfa', color: '#0f766e', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <Truck size={20} />
+            </div>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '1rem', color: '#0f172a', fontWeight: 700 }}>طلب جمع نفايات</h4>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>إرسال شاحنة مخصصة لاستلام النفايات في موعد محدد.</p>
+          </div>
         </Link>
 
-        <Link
-          to="/client/archive"
-          style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', textDecoration: 'none', color: '#0f172a', border: '1px solid #e2e8f0' }}
-        >
-          <span style={{ fontSize: '1.5rem' }}>🗄️</span>
-          <h4 style={{ margin: '8px 0 4px 0', color: '#0f5132' }}>أرشيف الـ BSD الرقمي</h4>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>سجل كامل لكافة وصولات الاستلام الميدانية الموقعة.</p>
+        <Link to="/client/archive" className="card" style={{ textDecoration: 'none' }}>
+          <div className="card-body" style={{ padding: '1.25rem' }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#f0fdfa', color: '#0f766e', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <Archive size={20} />
+            </div>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '1rem', color: '#0f172a', fontWeight: 700 }}>أرشيف الـ BSD الرقمي</h4>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>سجل كامل لكافة وصولات الاستلام الميدانية الموقعة.</p>
+          </div>
         </Link>
 
-        <Link
-          to="/client/certificates"
-          style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', textDecoration: 'none', color: '#0f172a', border: '1px solid #e2e8f0' }}
-        >
-          <span style={{ fontSize: '1.5rem' }}>🏅</span>
-          <h4 style={{ margin: '8px 0 4px 0', color: '#0f5132' }}>شهادات الإتلاف الرسمية</h4>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>تحميل الشهادات المعتمدة بـ QR Code لمفتشية الصحة.</p>
+        <Link to="/client/certificates" className="card" style={{ textDecoration: 'none' }}>
+          <div className="card-body" style={{ padding: '1.25rem' }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#f0fdfa', color: '#0f766e', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <Award size={20} />
+            </div>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '1rem', color: '#0f172a', fontWeight: 700 }}>شهادات الإتلاف الرسمية</h4>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>تحميل الشهادات المعتمدة بـ QR Code لمفتشية الصحة.</p>
+          </div>
         </Link>
 
-        <Link
-          to="/client/statement"
-          style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '10px', textDecoration: 'none', color: '#0f172a', border: '1px solid #e2e8f0' }}
-        >
-          <span style={{ fontSize: '1.5rem' }}>💳</span>
-          <h4 style={{ margin: '8px 0 4px 0', color: '#0f5132' }}>الفواتير والمدفوعات</h4>
-          <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>متابعة الفواتير التفصيلية وسندات السداد.</p>
+        <Link to="/client/statement" className="card" style={{ textDecoration: 'none' }}>
+          <div className="card-body" style={{ padding: '1.25rem' }}>
+            <div style={{ width: '40px', height: '40px', borderRadius: '8px', backgroundColor: '#f0fdfa', color: '#0f766e', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '0.75rem' }}>
+              <Receipt size={20} />
+            </div>
+            <h4 style={{ margin: '0 0 4px 0', fontSize: '1rem', color: '#0f172a', fontWeight: 700 }}>كشف الحساب والفوترة</h4>
+            <p style={{ margin: 0, fontSize: '0.82rem', color: '#64748b' }}>متابعة الفواتير وسندات السداد ورصيد المنشأة.</p>
+          </div>
         </Link>
       </div>
 
-      {/* Recent Manifests Table */}
-      <div style={{ background: '#ffffff', padding: '1.5rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3 style={{ margin: 0, color: '#0f172a' }}>📄 أحدث شحنات الاستلام (BSDs)</h3>
-          <Link to="/client/archive" style={{ color: '#0f5132', fontSize: '0.9rem', textDecoration: 'none' }}>
-            عرض كل الأرشيف ↗
+      {/* Recent Manifests Table Card */}
+      <div className="card">
+        <div className="card-header">
+          <div className="card-header-title">
+            <Archive size={18} color="#0f766e" />
+            <span>أحدث شحنات الاستلام الموثقة (BSDs)</span>
+          </div>
+          <Link to="/client/archive" style={{ display: 'flex', alignItems: 'center', gap: '2px', fontSize: '0.85rem', fontWeight: 600 }}>
+            <span>عرض كل الأرشيف</span>
+            <ArrowUpRight size={14} />
           </Link>
         </div>
 
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
-          <thead>
-            <tr style={{ borderBottom: '2px solid #f1f5f9', color: '#64748b' }}>
-              <th style={{ padding: '8px' }}>رقم استمارة BSD</th>
-              <th style={{ padding: '8px' }}>تاريخ الاستلام</th>
-              <th style={{ padding: '8px' }}>الوزن الموزون (KG)</th>
-              <th style={{ padding: '8px' }}>الصنف</th>
-              <th style={{ padding: '8px' }}>حالة المعالجة</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data?.recent_manifests?.length > 0 ? (
-              data.recent_manifests.map((m) => (
-                <tr key={m.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '10px 8px', fontWeight: 'bold' }}>{m.bsd_number}</td>
-                  <td style={{ padding: '10px 8px' }}>{m.collection_date}</td>
-                  <td style={{ padding: '10px 8px', fontWeight: 'bold', color: '#047857' }}>{m.certified_weight_kg} KG</td>
-                  <td style={{ padding: '10px 8px' }}>{m.waste_type_name_ar}</td>
-                  <td style={{ padding: '10px 8px' }}>
-                    <StatusBadge status={m.status || 'COLLECTED'} />
+        <div style={{ padding: 0 }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>رقم استمارة BSD</th>
+                <th>تاريخ الاستلام</th>
+                <th>الوزن المقاس (KG)</th>
+                <th>صنف النفايات</th>
+                <th>حالة المعالجة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data?.recent_manifests?.length > 0 ? (
+                data.recent_manifests.map((m) => (
+                  <tr key={m.id}>
+                    <td className="cell-primary" style={{ fontFamily: 'var(--font-latin)' }}>
+                      {m.bsd_number}
+                    </td>
+                    <td style={{ fontFamily: 'var(--font-latin)' }}>{m.collection_date}</td>
+                    <td style={{ fontWeight: 800, color: '#059669', fontFamily: 'var(--font-latin)' }}>
+                      {m.certified_weight_kg} KG
+                    </td>
+                    <td>{m.waste_type_name_ar}</td>
+                    <td>
+                      <StatusBadge status={m.status || 'COLLECTED'} />
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="5" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
+                    لا توجد شحنات مسجلة حديثاً
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5" style={{ textAlign: 'center', padding: '1.5rem', color: '#94a3b8' }}>
-                  لا توجد شحنات مسجلة حديثاً
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

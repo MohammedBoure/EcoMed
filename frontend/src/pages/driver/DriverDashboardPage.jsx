@@ -8,6 +8,18 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dashboardService } from '../../services/dashboardService';
 import StatusBadge from '../../components/common/StatusBadge';
+import {
+  Truck,
+  MapPin,
+  Phone,
+  Scale,
+  PenTool,
+  RefreshCw,
+  CheckCircle2,
+  AlertCircle,
+  Building2,
+  Clock
+} from 'lucide-react';
 
 export const DriverDashboardPage = () => {
   const [data, setData] = useState(null);
@@ -30,90 +42,147 @@ export const DriverDashboardPage = () => {
   };
 
   if (loading) {
-    return <div>جاري تحميل مسار الجمع اليومي...</div>;
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '0.75rem', color: '#64748b' }}>
+        <RefreshCw size={20} className="spin" />
+        <span>جاري تحميل مسار ومحطات الجمع الميداني...</span>
+      </div>
+    );
   }
 
   return (
-    <div style={{ maxWidth: '900px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div>
-          <h2 style={{ color: '#0f5132', margin: 0 }}>🚚 مسار الجمع اليومي للمندوب الميداني</h2>
-          <small style={{ color: '#64748b' }}>قائمة العيادات والمخابر المطلوب استلام النفايات منها اليوم</small>
+    <div style={{ maxWidth: '920px', margin: '0 auto' }}>
+      {/* Header */}
+      <div className="page-header">
+        <div className="page-title-group">
+          <h1 className="page-title">
+            <Truck className="title-icon" />
+            <span>مسار الجمع اليومي للمندوب الميداني</span>
+          </h1>
+          <p className="page-subtitle">
+            قائمة المنشآت الصحية والمخابر المطلوب استلام النفايات منها وتوثيق الـ BSD اليوم
+          </p>
         </div>
-        <button
-          onClick={loadDriverData}
-          style={{ padding: '8px 14px', background: '#0f5132', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
-        >
-          تحديث المسار 🔄
-        </button>
+
+        <div className="page-actions">
+          <button onClick={loadDriverData} className="btn btn-secondary btn-sm">
+            <RefreshCw size={14} />
+            <span>تحديث المسار</span>
+          </button>
+        </div>
       </div>
 
-      {/* Driver Stats Header */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '8px', borderRight: '4px solid #0284c7' }}>
-          <span style={{ color: '#64748b', fontSize: '0.85rem' }}>المحطات والعيادات المتبقية:</span>
-          <h3 style={{ margin: '4px 0 0 0', color: '#0284c7' }}>{data?.total_stops_count || 0} محطة</h3>
+      {/* Driver Stats KPI Row */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.75rem' }}>
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-label">المحطات والعيادات المتبقية</span>
+            <div className="kpi-icon-badge sky">
+              <MapPin size={20} />
+            </div>
+          </div>
+          <div className="kpi-value">
+            {data?.total_stops_count || 0}
+            <span className="kpi-unit">محطة</span>
+          </div>
         </div>
-        <div style={{ background: '#ffffff', padding: '1rem', borderRadius: '8px', borderRight: '4px solid #16a34a' }}>
-          <span style={{ color: '#64748b', fontSize: '0.85rem' }}>الشحنات المستلمة اليوم:</span>
-          <h3 style={{ margin: '4px 0 0 0', color: '#16a34a' }}>{data?.completed_count || 0} استمارة BSD</h3>
+
+        <div className="kpi-card">
+          <div className="kpi-card-top">
+            <span className="kpi-label">الشحنات المستلمة والموثقة اليوم</span>
+            <div className="kpi-icon-badge emerald">
+              <CheckCircle2 size={20} />
+            </div>
+          </div>
+          <div className="kpi-value">
+            {data?.completed_count || 0}
+            <span className="kpi-unit">BSD</span>
+          </div>
         </div>
       </div>
 
       {/* Stops List */}
-      <h3 style={{ color: '#0f172a', marginBottom: '1rem' }}>📍 المحطات المجدولة للجمع:</h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
+        <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', margin: '0.5rem 0 0.25rem' }}>
+          محطات الجمع المجدولة بالمسار:
+        </h3>
+
         {data?.active_stops?.length > 0 ? (
           data.active_stops.map((stop) => (
             <div
               key={stop.id}
+              className="card"
               style={{
-                background: '#ffffff',
-                padding: '1.2rem',
-                borderRadius: '10px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                borderRight: stop.urgency === 'CRITICAL' ? '5px solid #dc2626' : stop.urgency === 'URGENT' ? '5px solid #f59e0b' : '5px solid #0f5132',
+                borderRight: stop.urgency === 'CRITICAL' ? '4px solid #e11d48' : stop.urgency === 'URGENT' ? '4px solid #f59e0b' : '4px solid #0f766e',
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                  <h4 style={{ margin: '0 0 4px 0', fontSize: '1.1rem', color: '#0f172a' }}>
-                    {stop.facility_name} ({stop.client_code})
-                  </h4>
-                  <p style={{ margin: '2px 0', color: '#475569', fontSize: '0.9rem' }}>
-                    📍 {stop.client_address} - {stop.client_city}
-                  </p>
-                  <p style={{ margin: '2px 0', color: '#0369a1', fontSize: '0.9rem' }}>
-                    📞 هاتف المسؤول: <a href={`tel:${stop.client_phone}`}>{stop.client_phone}</a>
-                  </p>
-                  <div style={{ marginTop: '6px', fontSize: '0.85rem', color: '#64748b' }}>
-                    الحجم التقديري: <strong>{stop.estimated_weight_kg} كغ</strong> ({stop.estimated_containers_count} حاوية)
-                  </div>
-                </div>
+              <div className="card-body" style={{ padding: '1.25rem 1.5rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '4px' }}>
+                      <Building2 size={18} color="#0f766e" />
+                      <h4 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a', fontWeight: 700 }}>
+                        {stop.facility_name}
+                      </h4>
+                      <span className="cell-code">({stop.client_code})</span>
+                    </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '8px' }}>
-                  <StatusBadge status={stop.status} />
-                  <Link
-                    to={`/driver/collect?pickup_id=${stop.id}&client_id=${stop.client_id}&facility=${encodeURIComponent(stop.facility_name)}`}
-                    style={{
-                      background: '#0f5132',
-                      color: '#ffffff',
-                      padding: '8px 16px',
-                      borderRadius: '6px',
-                      textDecoration: 'none',
-                      fontWeight: 'bold',
-                      fontSize: '0.9rem',
-                    }}
-                  >
-                    تسجيل الوزن والتوقيع ✍️
-                  </Link>
+                    <p style={{ margin: '4px 0', color: '#475569', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <MapPin size={14} color="#64748b" />
+                      <span>{stop.client_address} - {stop.client_city}</span>
+                    </p>
+
+                    <p style={{ margin: '4px 0', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <Phone size={14} color="#0284c7" />
+                      <span style={{ color: '#64748b' }}>هاتف المسؤول: </span>
+                      <a href={`tel:${stop.client_phone}`} style={{ color: '#0284c7', fontWeight: 600, fontFamily: 'var(--font-latin)' }}>
+                        {stop.client_phone}
+                      </a>
+                    </p>
+
+                    <div style={{ marginTop: '8px', fontSize: '0.84rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <Scale size={14} color="#0f766e" />
+                      <span>التقدير المبدئي: <strong>{stop.estimated_weight_kg} KG</strong> ({stop.estimated_containers_count} حاوية)</span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.75rem' }}>
+                    <StatusBadge status={stop.status} />
+                    <Link
+                      to={`/driver/collect?pickup_id=${stop.id}&client_id=${stop.client_id}&facility=${encodeURIComponent(stop.facility_name)}`}
+                      className="btn btn-primary"
+                    >
+                      <PenTool size={15} />
+                      <span>تسجيل الوزن والتوقيع</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
           ))
         ) : (
-          <div style={{ background: '#ffffff', padding: '2rem', textAlign: 'center', borderRadius: '10px', color: '#64748b' }}>
-            🎉 رائع! تم إكمال جميع محطات الجمع المقررة لليوم.
+          <div className="card">
+            <div className="card-body" style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
+              <div
+                style={{
+                  width: '56px',
+                  height: '56px',
+                  borderRadius: '50%',
+                  backgroundColor: '#ecfdf5',
+                  color: '#059669',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  margin: '0 auto 1rem',
+                }}
+              >
+                <CheckCircle2 size={32} />
+              </div>
+              <h3 style={{ margin: '0 0 6px 0', color: '#0f172a' }}>تم إكمال جميع محطات الجمع المقررة لليوم!</h3>
+              <p style={{ color: '#64748b', margin: 0 }}>
+                تم استلام وتوثيق كافة الشحنات وإيداعها في السجل المركزي للمحرقة.
+              </p>
+            </div>
           </div>
         )}
       </div>

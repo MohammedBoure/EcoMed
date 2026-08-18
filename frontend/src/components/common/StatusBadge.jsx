@@ -8,52 +8,44 @@ import React from 'react';
 
 const STATUS_MAP = {
   // حالات طلبات الجمع
-  REQUESTED: { label: 'تم تقديم الطلب', bg: '#fef3c7', color: '#92400e' },
-  APPROVED: { label: 'تمت الموافقة', bg: '#e0f2fe', color: '#0369a1' },
-  SCHEDULED: { label: 'مجدول', bg: '#e0e7ff', color: '#3730a3' },
-  TRUCK_DISPATCHED: { label: 'قيد إرسال الشاحنة', bg: '#ede9fe', color: '#6b21a8' },
-  COLLECTED: { label: 'تم الاستلام الميداني', bg: '#fef9c3', color: '#854d0e' },
-  RECEIVED_AT_FACILITY: { label: 'وصلت للمنشأة', bg: '#dbeafe', color: '#1e40af' },
-  TREATED_INCINERATED: { label: 'تمت المعالجة والحرق', bg: '#dcfce7', color: '#166534' },
-  CANCELLED: { label: 'ملغى', bg: '#fee2e2', color: '#991b1b' },
+  REQUESTED: { label: 'تم تقديم الطلب', variant: 'warning' },
+  APPROVED: { label: 'تمت الموافقة', variant: 'info' },
+  SCHEDULED: { label: 'مجدول للإرسال', variant: 'info' },
+  TRUCK_DISPATCHED: { label: 'الشاحنة في المسار', variant: 'info' },
+  COLLECTED: { label: 'تم الاستلام الميداني', variant: 'warning' },
+  RECEIVED_AT_FACILITY: { label: 'وصلت للمنشأة', variant: 'info' },
+  TREATED_INCINERATED: { label: 'تمت المعالجة والحرق', variant: 'success' },
+  CANCELLED: { label: 'ملغى', variant: 'danger' },
 
   // حالات الاتفاقيات
-  ACTIVE: { label: 'ساري ومفعّل', bg: '#dcfce7', color: '#166534' },
-  EXPIRING_SOON: { label: 'قارب على الانتهاء (30 يوم)', bg: '#ffedd5', color: '#c2410c' },
-  EXPIRED: { label: 'منتهي الصلاحية', bg: '#fee2e2', color: '#991b1b' },
-  DRAFT: { label: 'مسودة', bg: '#f1f5f9', color: '#475569' },
-  TERMINATED: { label: 'مفسوخ', bg: '#f1f5f9', color: '#334155' },
+  ACTIVE: { label: 'ساري ومفعّل', variant: 'success' },
+  EXPIRING_SOON: { label: 'قارب على الانتهاء (30 يوم)', variant: 'warning' },
+  EXPIRED: { label: 'منتهي الصلاحية', variant: 'danger' },
+  DRAFT: { label: 'مسودة', variant: 'neutral' },
+  TERMINATED: { label: 'مفسوخ', variant: 'danger' },
 
   // حالات الفواتير
-  PAID: { label: 'مسددة بالكامل', bg: '#dcfce7', color: '#166534' },
-  PARTIALLY_PAID: { label: 'مسددة جزئياً', bg: '#fef9c3', color: '#854d0e' },
-  SENT: { label: 'مرسلة وغير مسددة', bg: '#fee2e2', color: '#991b1b' },
-  OVERDUE: { label: 'متأخرة عن الاستحقاق', bg: '#fecaca', color: '#b91c1c' },
+  PAID: { label: 'مسددة بالكامل', variant: 'success' },
+  PARTIALLY_PAID: { label: 'مسددة جزئياً', variant: 'warning' },
+  SENT: { label: 'مرسلة وغير مسددة', variant: 'danger' },
+  OVERDUE: { label: 'متأخرة عن الاستحقاق', variant: 'danger' },
 
   // حالات دفعات الحرق
-  IN_PROGRESS: { label: 'قيد الحرق والاشتعال', bg: '#ffedd5', color: '#c2410c' },
-  COMPLETED: { label: 'مكتملة ومبردة', bg: '#dcfce7', color: '#166534' },
+  IN_PROGRESS: { label: 'قيد الحرق والاشتعال (+1200°C)', variant: 'fire' },
+  COMPLETED: { label: 'مكتملة ومبردة', variant: 'success' },
 };
 
 export const StatusBadge = ({ status, customLabel = null }) => {
-  const meta = STATUS_MAP[status] || { label: status || 'غير محدد', bg: '#f1f5f9', color: '#475569' };
+  const meta = STATUS_MAP[status] || { label: status || 'غير محدد', variant: 'neutral' };
+  const label = customLabel || meta.label;
 
   return (
-    <span
-      style={{
-        display: 'inline-block',
-        padding: '3px 10px',
-        borderRadius: '9999px',
-        fontSize: '0.82rem',
-        fontWeight: '600',
-        backgroundColor: meta.bg,
-        color: meta.color,
-        border: `1px solid ${meta.color}22`,
-      }}
-    >
-      {customLabel || meta.label}
+    <span className={`badge badge-${meta.variant}`}>
+      <span className="badge-dot"></span>
+      <span>{label}</span>
     </span>
   );
 };
 
 export default StatusBadge;
+

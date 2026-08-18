@@ -6,6 +6,7 @@
  */
 
 import React, { useRef, useState, useEffect } from 'react';
+import { RotateCcw, PenTool, CheckCircle2 } from 'lucide-react';
 
 export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly = false, label = "التوقيع الإلكتروني" }) => {
   const canvasRef = useRef(null);
@@ -86,23 +87,27 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
   };
 
   return (
-    <div style={{ border: '1px solid #cbd5e1', borderRadius: '8px', padding: '12px', background: '#ffffff' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-        <label style={{ fontWeight: 'bold' }}>{label}</label>
+    <div style={{ border: '1px solid #cbd5e1', borderRadius: '8px', padding: '14px', background: '#ffffff' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+        <label className="form-label" style={{ marginBottom: 0 }}>
+          <PenTool size={16} color="#0f766e" />
+          <span>{label}</span>
+        </label>
         {!readOnly && (
           <button
             type="button"
             onClick={clearCanvas}
-            style={{ fontSize: '0.85rem', padding: '2px 8px', cursor: 'pointer' }}
+            className="btn btn-secondary btn-sm"
           >
-            مسح التوقيع
+            <RotateCcw size={13} />
+            <span>إعادة التوقيع</span>
           </button>
         )}
       </div>
 
       <canvas
         ref={canvasRef}
-        width={380}
+        width={420}
         height={150}
         onMouseDown={startDrawing}
         onMouseMove={draw}
@@ -113,18 +118,20 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
         onTouchEnd={stopDrawing}
         style={{
           border: '1px dashed #94a3b8',
-          borderRadius: '4px',
+          borderRadius: '6px',
           width: '100%',
-          maxWidth: '380px',
+          maxWidth: '420px',
           height: '150px',
           touchAction: 'none',
           cursor: readOnly ? 'default' : 'crosshair',
           background: '#f8fafc',
+          display: 'block',
         }}
       />
       {!readOnly && (
-        <small style={{ display: 'block', color: '#64748b', marginTop: '4px' }}>
-          * وقّع بإصبعك أو بالفأرة داخل المربع أعلاه لتوثيق الاستلام رسمياً.
+        <small style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#64748b', marginTop: '6px', fontSize: '0.8rem' }}>
+          <CheckCircle2 size={13} color="#059669" />
+          <span>وقّع بإصبعك على شاشة اللمس أو بواسطة الفأرة لتوثيق استمارة الـ BSD رسمياً.</span>
         </small>
       )}
     </div>
@@ -132,3 +139,4 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
 };
 
 export default SignatureCanvas;
+

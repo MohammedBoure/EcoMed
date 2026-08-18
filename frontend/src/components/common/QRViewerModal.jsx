@@ -6,31 +6,52 @@
 
 import React from 'react';
 import Modal from './Modal';
+import { QrCode, ExternalLink, ShieldCheck, Copy, Check } from 'lucide-react';
 
 export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
+  const [copied, setCopied] = React.useState(false);
   if (!certificate) return null;
 
   const qrPayload = certificate.qr_code_payload || '';
   const verificationToken = certificate.verification_token || '';
 
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} title="رمز التحقق المشفر لشهادة الإتلاف (QR Code)" maxWidth="480px">
-      <div style={{ textAlign: 'center' }}>
-        <p style={{ color: '#475569', fontSize: '0.95rem', marginBottom: '1rem' }}>
-          هذا الرمز مشفر ويرتبط مباشرة بالسجل المركزي لمفتشيات وزارة البيئة والصحة.
-        </p>
+  const handleCopy = () => {
+    navigator.clipboard.writeText(verificationToken);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title="رمز التحقق المشفر لشهادة الإتلاف" maxWidth="500px">
+      <div style={{ textAlign: 'center' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.5rem',
+            color: '#0f766e',
+            marginBottom: '0.85rem',
+            fontSize: '0.9rem',
+            fontWeight: 600,
+          }}
+        >
+          <ShieldCheck size={18} />
+          <span>مطابق وموثق بالسجل البيئي المركزي</span>
+        </div>
+
+        {/* QR Code Container */}
         <div
           style={{
             display: 'inline-block',
             padding: '16px',
-            background: '#f8fafc',
-            border: '2px dashed #0f5132',
+            background: '#ffffff',
+            border: '2px solid #e2e8f0',
             borderRadius: '12px',
-            marginBottom: '1rem',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+            marginBottom: '1.25rem',
           }}
         >
-          {/* توليد رمز QR باستخدام خدمة صورة قياسية متوافقة أو العرض المباشر */}
           <img
             src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrPayload)}`}
             alt="QR Code Verification"
@@ -38,35 +59,50 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
           />
         </div>
 
-        <div style={{ background: '#ecfdf5', padding: '12px', borderRadius: '8px', textAlign: 'right' }}>
-          <p style={{ margin: '4px 0', fontSize: '0.9rem' }}>
-            <strong>رقم الشهادة:</strong> {certificate.certificate_number}
-          </p>
-          <p style={{ margin: '4px 0', fontSize: '0.9rem' }}>
-            <strong>المنشأة:</strong> {certificate.facility_name} ({certificate.client_code})
-          </p>
-          <p style={{ margin: '4px 0', fontSize: '0.8rem', color: '#047857', wordBreak: 'break-all' }}>
-            <strong>Token:</strong> {verificationToken}
-          </p>
+        {/* Certificate Meta Details */}
+        <div
+          style={{
+            background: '#f8fafc',
+            border: '1px solid #e2e8f0',
+            borderRadius: '8px',
+            padding: '1rem',
+            textAlign: 'right',
+            marginBottom: '1.25rem',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>رقم الشهادة الرسمية:</span>
+            <strong style={{ color: '#0f766e', fontFamily: 'var(--font-latin)' }}>{certificate.certificate_number}</strong>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>المنشأة الصحية:</span>
+            <strong>{certificate.facility_name}</strong>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #e2e8f0' }}>
+            <span style={{ color: '#64748b', fontSize: '0.78rem' }}>رمز التحقق (Token):</span>
+            <button
+              onClick={handleCopy}
+              type="button"
+              className="btn btn-secondary btn-sm"
+              style={{ fontSize: '0.75rem', padding: '2px 8px' }}
+            >
+              {copied ? <Check size={12} color="#059669" /> : <Copy size={12} />}
+              <span>{copied ? 'تم النسخ' : 'نسخ الرمز'}</span>
+            </button>
+          </div>
         </div>
 
-        <div style={{ marginTop: '1.2rem', display: 'flex', gap: '8px', justifyContent: 'center' }}>
+        {/* Action Link */}
+        <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
           <a
             href={`/verify?token=${verificationToken}`}
             target="_blank"
             rel="noreferrer"
-            style={{
-              display: 'inline-block',
-              padding: '8px 16px',
-              background: '#0f5132',
-              color: '#ffffff',
-              borderRadius: '6px',
-              textDecoration: 'none',
-              fontSize: '0.9rem',
-              fontWeight: 'bold',
-            }}
+            className="btn btn-primary"
+            style={{ width: '100%' }}
           >
-            فتح صفحة التحقق الرسمية ↗
+            <ExternalLink size={16} />
+            <span>فتح صفحة التحقق الرقابية للمفتشين</span>
           </a>
         </div>
       </div>
@@ -75,3 +111,4 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
 };
 
 export default QRViewerModal;
+

@@ -7,6 +7,19 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { publicService } from '../../services/publicService';
+import {
+  QrCode,
+  Search,
+  ShieldCheck,
+  AlertCircle,
+  CheckCircle2,
+  Building2,
+  Calendar,
+  Award,
+  Eye,
+  Flame,
+  FileText
+} from 'lucide-react';
 
 export const VerifyCertificatePage = () => {
   const [searchParams] = useSearchParams();
@@ -35,7 +48,7 @@ export const VerifyCertificatePage = () => {
     } catch (err) {
       setVerificationResult({
         valid: false,
-        message: 'حدث خطأ في الاتصال بخادم التحقق المركزي.',
+        message: 'حدث خطأ في الاتصال بخادم التحقق المركزي لوزارة البيئة والصحة.',
       });
     } finally {
       setLoading(false);
@@ -43,112 +56,157 @@ export const VerifyCertificatePage = () => {
   };
 
   return (
-    <div style={{ maxWidth: '800px', margin: '0 auto', background: '#ffffff', padding: '2rem', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-        <h2 style={{ color: '#0f5132', margin: '0 0 8px 0' }}>🔍 منظومة التحقق الفوري من شهادات الإتلاف والحرق</h2>
-        <p style={{ color: '#64748b', fontSize: '0.95rem' }}>
-          خاص بمفتشيات مديرية البيئة ووزارة الصحة والهيئات الرقابية للتأكد من مطابقة شهادات الحرق.
-        </p>
-      </div>
+    <div style={{ maxWidth: '840px', margin: '0 auto' }}>
+      <div className="card">
+        <div className="card-header">
+          <div className="card-header-title">
+            <ShieldCheck size={20} color="#0f766e" />
+            <span>منظومة الفحص والتحقق الرقابي من شهادات الإتلاف والحرق</span>
+          </div>
+        </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleVerify(inputToken);
-        }}
-        style={{ display: 'flex', gap: '8px', marginBottom: '2rem' }}
-      >
-        <input
-          type="text"
-          placeholder="أدخل رمز التحقق المشفر (Token) أو امسح رمز الـ QR..."
-          value={inputToken}
-          onChange={(e) => setInputToken(e.target.value)}
-          style={{ flex: 1, padding: '12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '0.95rem' }}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            backgroundColor: '#0f5132',
-            color: '#ffffff',
-            padding: '12px 24px',
-            borderRadius: '8px',
-            border: 'none',
-            fontWeight: 'bold',
-            cursor: 'pointer',
-          }}
-        >
-          {loading ? 'جاري الفحص...' : 'فحص الشهادة 🔎'}
-        </button>
-      </form>
+        <div className="card-body">
+          <p style={{ color: '#64748b', fontSize: '0.92rem', marginBottom: '1.5rem' }}>
+            خاص بمفتشيات مديرية البيئة، وزارة الصحة، ومحافظات الغابات للتأكد المباشر من مطابقة الشهادات وسجل الحرق المركزي (+1200°C).
+          </p>
 
-      {/* Verification Results */}
-      {verificationResult && (
-        <div>
-          {verificationResult.valid ? (
-            <div style={{ background: '#ecfdf5', border: '2px solid #10b981', borderRadius: '10px', padding: '1.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#065f46', marginBottom: '1rem' }}>
-                <span style={{ fontSize: '2rem' }}>✅</span>
-                <div>
-                  <h3 style={{ margin: 0 }}>شهادة إتلاف رسمية معتمدة ومطابقة</h3>
-                  <small style={{ color: '#047857' }}>تم التحقق بنجاح من قاعدة البيانات المركزية للمنشأة</small>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleVerify(inputToken);
+            }}
+            style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem' }}
+          >
+            <div style={{ position: 'relative', flex: 1 }}>
+              <input
+                type="text"
+                placeholder="أدخل رمز التحقق المشفر (Token) أو امسح رمز الـ QR..."
+                value={inputToken}
+                onChange={(e) => setInputToken(e.target.value)}
+                className="form-input"
+                style={{ paddingRight: '2.5rem', fontFamily: 'var(--font-latin)' }}
+              />
+              <QrCode
+                size={18}
+                color="#64748b"
+                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary"
+              style={{ minWidth: '130px' }}
+            >
+              <Search size={16} />
+              <span>{loading ? 'جاري الفحص...' : 'فحص الشهادة'}</span>
+            </button>
+          </form>
+
+          {/* Verification Results */}
+          {verificationResult && (
+            <div>
+              {verificationResult.valid ? (
+                <div
+                  style={{
+                    backgroundColor: '#f0fdfa',
+                    border: '1px solid #5eead4',
+                    borderRadius: '12px',
+                    padding: '1.5rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
+                    <div
+                      style={{
+                        width: '40px',
+                        height: '40px',
+                        borderRadius: '50%',
+                        backgroundColor: '#ccfbf1',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <CheckCircle2 size={24} color="#0f766e" />
+                    </div>
+                    <div>
+                      <h3 style={{ margin: 0, color: '#0f766e', fontSize: '1.15rem' }}>
+                        شهادة إتلاف وحرق رسمية معتمدة ومطابقة بيئياً
+                      </h3>
+                      <small style={{ color: '#134e42' }}>
+                        تم التحقق بنجاح من قاعدة البيانات المركزية للمحرقة المرخصة رقم DEC-ENV-2024-18-0994
+                      </small>
+                    </div>
+                  </div>
+
+                  {verificationResult.certificate && (
+                    <div style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #ccfbf1', overflow: 'hidden' }}>
+                      <table className="data-table">
+                        <tbody>
+                          <tr>
+                            <td style={{ width: '35%', color: '#64748b', fontWeight: 600 }}>رقم الشهادة الرسمية:</td>
+                            <td style={{ fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
+                              {verificationResult.certificate.certificate_number}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style={{ color: '#64748b', fontWeight: 600 }}>المنشأة الطبية المصدرة:</td>
+                            <td style={{ fontWeight: 700 }}>
+                              {verificationResult.certificate.facility_name} ({verificationResult.certificate.client_code})
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style={{ color: '#64748b', fontWeight: 600 }}>استمارة التتبع الميدانية (BSD):</td>
+                            <td style={{ fontFamily: 'var(--font-latin)', fontWeight: 600 }}>
+                              {verificationResult.certificate.bsd_number}
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style={{ color: '#64748b', fontWeight: 600 }}>الوزن الإجمالي المحروق:</td>
+                            <td style={{ fontWeight: 800, color: '#059669' }}>
+                              {verificationResult.certificate.total_weight_kg} كغ
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style={{ color: '#64748b', fontWeight: 600 }}>دفعة الحرق والرقابة الحرارية:</td>
+                            <td>
+                              <span style={{ fontWeight: 600 }}>{verificationResult.certificate.batch_number}</span>
+                              <span className="badge badge-fire" style={{ marginRight: '8px' }}>
+                                الحجرة الثانوية: {verificationResult.certificate.secondary_chamber_avg_temp}°C
+                              </span>
+                            </td>
+                          </tr>
+                          <tr>
+                            <td style={{ color: '#64748b', fontWeight: 600 }}>تاريخ ووقت الإصدار:</td>
+                            <td style={{ fontFamily: 'var(--font-latin)' }}>{verificationResult.certificate.issue_date}</td>
+                          </tr>
+                          <tr>
+                            <td style={{ color: '#64748b', fontWeight: 600 }}>عدد مرات الفحص الرقابي:</td>
+                            <td style={{ color: '#64748b', fontSize: '0.85rem' }}>
+                              {verificationResult.certificate.inspector_views_count} مرات معاينة
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              {verificationResult.certificate && (
-                <div style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '8px', border: '1px solid #d1fae5' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
-                    <tbody>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px', color: '#64748b' }}>رقم الشهادة:</td>
-                        <td style={{ padding: '8px', fontWeight: 'bold' }}>{verificationResult.certificate.certificate_number}</td>
-                      </tr>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px', color: '#64748b' }}>المنشأة الطبية:</td>
-                        <td style={{ padding: '8px', fontWeight: 'bold' }}>
-                          {verificationResult.certificate.facility_name} ({verificationResult.certificate.client_code})
-                        </td>
-                      </tr>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px', color: '#64748b' }}>رقم استمارة التتبع (BSD):</td>
-                        <td style={{ padding: '8px' }}>{verificationResult.certificate.bsd_number}</td>
-                      </tr>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px', color: '#64748b' }}>الوزن الإجمالي المحروق:</td>
-                        <td style={{ padding: '8px', fontWeight: 'bold', color: '#0f5132' }}>
-                          {verificationResult.certificate.total_weight_kg} كغ
-                        </td>
-                      </tr>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px', color: '#64748b' }}>دفعة الحرق ودرجة حرارة الفرن:</td>
-                        <td style={{ padding: '8px' }}>
-                          {verificationResult.certificate.batch_number} (حجرة ثانوية: {verificationResult.certificate.secondary_chamber_avg_temp}°C)
-                        </td>
-                      </tr>
-                      <tr style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '8px', color: '#64748b' }}>تاريخ الإصدار:</td>
-                        <td style={{ padding: '8px' }}>{verificationResult.certificate.issue_date}</td>
-                      </tr>
-                      <tr>
-                        <td style={{ padding: '8px', color: '#64748b' }}>عدد مرات الفحص الرقابي:</td>
-                        <td style={{ padding: '8px' }}>{verificationResult.certificate.inspector_views_count} مرات</td>
-                      </tr>
-                    </tbody>
-                  </table>
+              ) : (
+                <div className="alert-box alert-danger">
+                  <AlertCircle className="alert-icon" style={{ width: '24px', height: '24px' }} />
+                  <div>
+                    <h4 style={{ margin: '0 0 4px 0', color: '#9f1239' }}>شهادة غير معتمدة أو منتهية الصلاحية</h4>
+                    <p style={{ margin: 0, fontSize: '0.88rem' }}>{verificationResult.message}</p>
+                  </div>
                 </div>
               )}
             </div>
-          ) : (
-            <div style={{ background: '#fee2e2', border: '2px solid #ef4444', borderRadius: '10px', padding: '1.5rem', textAlign: 'center' }}>
-              <span style={{ fontSize: '2.5rem' }}>❌</span>
-              <h3 style={{ color: '#991b1b', margin: '8px 0' }}>شهادة غير معتمدة أو منتهية الصلاحية</h3>
-              <p style={{ color: '#7f1d1d' }}>{verificationResult.message}</p>
-            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
 
 export default VerifyCertificatePage;
+

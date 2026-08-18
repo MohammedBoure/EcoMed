@@ -6,9 +6,20 @@
 
 import React, { useEffect, useState } from 'react';
 import { treatmentService } from '../../services/treatmentService';
-import { manifestService } from '../../services/manifestService';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
+import {
+  Flame,
+  Thermometer,
+  CheckCircle2,
+  Plus,
+  RefreshCw,
+  Scale,
+  Activity,
+  Save,
+  Clock,
+  Gauge
+} from 'lucide-react';
 
 export const TreatmentPage = () => {
   const [batches, setBatches] = useState([]);
@@ -122,225 +133,299 @@ export const TreatmentPage = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div>
-          <h2 style={{ color: '#0f5132', margin: 0 }}>🔥 إدارة دورات الحرق والمعالجة الحرارية (+1200°C)</h2>
-          <small style={{ color: '#64748b' }}>متابعة درجات حرارة الحجرات المزدوجة، الرماد المتخلف، والامتثال الرقابي</small>
+      {/* Header */}
+      <div className="page-header">
+        <div className="page-title-group">
+          <h1 className="page-title">
+            <Flame className="title-icon" style={{ color: '#ea580c' }} />
+            <span>دورات الحرق والمعالجة الحرارية (+1200°C)</span>
+          </h1>
+          <p className="page-subtitle">
+            سجلات التشغيل، الرقابة الحرارية الدائمة للحجرات المزدوجة، وتوثيق نواتج الرماد
+          </p>
         </div>
-        <button
-          onClick={() => setIsStartModalOpen(true)}
-          style={{ background: '#b45309', color: '#ffffff', border: 'none', padding: '10px 18px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
-        >
-          🔥 تشغيل وبدء دفعة حرق جديدة
-        </button>
+
+        <div className="page-actions">
+          <button onClick={() => setIsStartModalOpen(true)} className="btn btn-accent">
+            <Flame size={16} />
+            <span>بدء دورة حرق جديدة</span>
+          </button>
+        </div>
       </div>
 
-      {/* Treatment Batches Table */}
-      <div style={{ background: '#ffffff', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)', overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
-          <thead>
-            <tr style={{ background: '#f8fafc', borderBottom: '2px solid #e2e8f0', color: '#475569' }}>
-              <th style={{ padding: '12px' }}>رقم الدفعة</th>
-              <th style={{ padding: '12px' }}>وحدة المحرقة</th>
-              <th style={{ padding: '12px' }}>تاريخ وبدء التشغيل</th>
-              <th style={{ padding: '12px' }}>الوزن الإجمالي المحروق</th>
-              <th style={{ padding: '12px' }}>الحجرة الثانوية (+1200°C)</th>
-              <th style={{ padding: '12px' }}>الرماد الناتج</th>
-              <th style={{ padding: '12px' }}>الحالة</th>
-              <th style={{ padding: '12px' }}>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
+      {/* Treatment Batches Table Card */}
+      <div className="card">
+        <div style={{ padding: 0 }}>
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan="8" style={{ textAlign: 'center', padding: '2rem' }}>جاري التحميل...</td>
+                <th>رقم الدفعة</th>
+                <th>وحدة المحرقة</th>
+                <th>تاريخ وبدء التشغيل</th>
+                <th>الوزن المعالج</th>
+                <th>الحجرة الثانوية (+1200°C)</th>
+                <th>الرماد المتخلف</th>
+                <th>الحالة</th>
+                <th>إجراءات الرقابة</th>
               </tr>
-            ) : batches.length > 0 ? (
-              batches.map((b) => (
-                <tr key={b.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px', fontWeight: 'bold' }}>{b.batch_number}</td>
-                  <td style={{ padding: '12px' }}>{b.incinerator_unit}</td>
-                  <td style={{ padding: '12px' }}>{b.start_time}</td>
-                  <td style={{ padding: '12px', fontWeight: 'bold', color: '#047857' }}>
-                    {b.total_waste_weight_kg} KG
-                  </td>
-                  <td style={{ padding: '12px', fontWeight: 'bold', color: '#dc2626' }}>
-                    {b.secondary_chamber_avg_temp || 1220} °C
-                  </td>
-                  <td style={{ padding: '12px' }}>{b.bottom_ash_weight_kg || 0} KG</td>
-                  <td style={{ padding: '12px' }}>
-                    <StatusBadge status={b.status} />
-                  </td>
-                  <td style={{ padding: '12px', display: 'flex', gap: '6px' }}>
-                    {b.status === 'IN_PROGRESS' && (
-                      <>
-                        <button
-                          onClick={() => {
-                            setSelectedBatch(b);
-                            setIsLogTempModalOpen(true);
-                          }}
-                          style={{ padding: '4px 8px', background: '#e0f2fe', color: '#0369a1', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem' }}
-                        >
-                          🌡️ قياس الحرارة
-                        </button>
-                        <button
-                          onClick={() => {
-                            setSelectedBatch(b);
-                            setIsCompleteModalOpen(true);
-                          }}
-                          style={{ padding: '4px 8px', background: '#dcfce7', color: '#166534', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}
-                        >
-                          ✅ إنهاء الحرق
-                        </button>
-                      </>
-                    )}
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
+                      <RefreshCw size={18} className="spin" />
+                      <span>جاري تحميل سجلات دورات الحرق...</span>
+                    </div>
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="8" style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8' }}>
-                  لا توجد دورات حرق مسجلة
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+              ) : batches.length > 0 ? (
+                batches.map((b) => (
+                  <tr key={b.id}>
+                    <td className="cell-code">{b.batch_number}</td>
+                    <td className="cell-primary">{b.incinerator_unit}</td>
+                    <td style={{ fontFamily: 'var(--font-latin)' }}>{b.start_time}</td>
+                    <td style={{ fontWeight: 700, color: '#059669', fontFamily: 'var(--font-latin)' }}>
+                      {b.total_waste_weight_kg} KG
+                    </td>
+                    <td>
+                      <span className="badge badge-fire">
+                        <Thermometer size={12} />
+                        <span>{b.secondary_chamber_avg_temp || 1220} °C</span>
+                      </span>
+                    </td>
+                    <td style={{ fontFamily: 'var(--font-latin)' }}>{b.bottom_ash_weight_kg || 0} KG</td>
+                    <td>
+                      <StatusBadge status={b.status} />
+                    </td>
+                    <td>
+                      {b.status === 'IN_PROGRESS' && (
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            onClick={() => {
+                              setSelectedBatch(b);
+                              setIsLogTempModalOpen(true);
+                            }}
+                            className="btn btn-secondary btn-sm"
+                            title="تسجيل قراءة حرارية"
+                          >
+                            <Thermometer size={13} />
+                            <span>حرارة</span>
+                          </button>
+                          <button
+                            onClick={() => {
+                              setSelectedBatch(b);
+                              setIsCompleteModalOpen(true);
+                            }}
+                            className="btn btn-success btn-sm"
+                            title="إنهاء وتوثيق الدفعة"
+                          >
+                            <CheckCircle2 size={13} />
+                            <span>إنهاء</span>
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
+                    لا توجد دورات حرق مسجلة حالياً
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Start Batch Modal */}
-      <Modal isOpen={isStartModalOpen} onClose={() => setIsStartModalOpen(false)} title="بدء وتشغيل دورة حرق جديدة">
-        <form onSubmit={handleStartBatch} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>إجمالي وزن شحنات النفايات المشحونة (كغ) *</label>
+      <Modal
+        isOpen={isStartModalOpen}
+        onClose={() => setIsStartModalOpen(false)}
+        title="بدء وتشغيل دورة حرق جديدة (+1200°C)"
+        maxWidth="600px"
+      >
+        <form onSubmit={handleStartBatch} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="form-group">
+            <label className="form-label required">إجمالي وزن الشحنات المشحونة بالفرن (كغ)</label>
             <input
               type="number"
               required
               min="1"
               value={startData.total_waste_weight_kg}
               onChange={(e) => setStartData({ ...startData, total_waste_weight_kg: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>أرقام معرفات الـ BSD المضمنة (مفصولة بفواصل) *</label>
+          <div className="form-group">
+            <label className="form-label required">أرقام معرفات الـ BSD المضمنة بالدفعة (مفصولة بفواصل)</label>
             <input
               type="text"
               required
               placeholder="مثال: 1, 2, 4"
               value={startData.bsd_ids_input}
               onChange={(e) => setStartData({ ...startData, bsd_ids_input: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>حرارة الغرفة الأولية (°C)</label>
+          <div className="form-grid-2">
+            <div className="form-group">
+              <label className="form-label required">حرارة الغرفة الأولية (°C)</label>
               <input
                 type="number"
                 value={startData.primary_temp}
                 onChange={(e) => setStartData({ ...startData, primary_temp: e.target.value })}
-                style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                className="form-input"
               />
             </div>
-            <div>
-              <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>حرارة الغرفة الثانوية (+1200°C)</label>
+            <div className="form-group">
+              <label className="form-label required">حرارة الغرفة الثانوية (+1200°C)</label>
               <input
                 type="number"
                 value={startData.secondary_temp}
                 onChange={(e) => setStartData({ ...startData, secondary_temp: e.target.value })}
-                style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                className="form-input"
               />
             </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1rem' }}>
+          <div className="form-group">
+            <label className="form-label">ملاحظات الامتثال البيئي ومعالجة الانبعاثات</label>
+            <textarea
+              rows="2"
+              value={startData.compliance_notes}
+              onChange={(e) => setStartData({ ...startData, compliance_notes: e.target.value })}
+              className="form-input"
+            />
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button
               type="button"
               onClick={() => setIsStartModalOpen(false)}
-              style={{ padding: '8px 16px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer' }}
+              className="btn btn-secondary"
             >
               إلغاء
             </button>
             <button
               type="submit"
-              style={{ padding: '8px 20px', background: '#b45309', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+              className="btn btn-accent"
             >
-              بدء دورة الحرق 🔥
+              <Flame size={16} />
+              <span>بدء تشغيل دورة الحرق</span>
             </button>
           </div>
         </form>
       </Modal>
 
       {/* Log Temp Modal */}
-      <Modal isOpen={isLogTempModalOpen} onClose={() => setIsLogTempModalOpen(false)} title={`تسجيل درجات حرارة الدفعة ${selectedBatch?.batch_number}`}>
-        <form onSubmit={handleLogTemp} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-            <div>
-              <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>حرارة الغرفة الأولية (°C)</label>
+      <Modal
+        isOpen={isLogTempModalOpen}
+        onClose={() => setIsLogTempModalOpen(false)}
+        title={`تسجيل الرقابة الحرارية للدفعة: ${selectedBatch?.batch_number}`}
+        maxWidth="500px"
+      >
+        <form onSubmit={handleLogTemp} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="form-grid-2">
+            <div className="form-group">
+              <label className="form-label required">حرارة الغرفة الأولية (°C)</label>
               <input
                 type="number"
                 step="0.1"
                 value={tempData.primary_temp}
                 onChange={(e) => setTempData({ ...tempData, primary_temp: e.target.value })}
-                style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                className="form-input"
               />
             </div>
-            <div>
-              <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>حرارة الغرفة الثانوية (°C)</label>
+            <div className="form-group">
+              <label className="form-label required">حرارة الغرفة الثانوية (°C)</label>
               <input
                 type="number"
                 step="0.1"
                 value={tempData.secondary_temp}
                 onChange={(e) => setTempData({ ...tempData, secondary_temp: e.target.value })}
-                style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                className="form-input"
+              />
+            </div>
+          </div>
+
+          <div className="form-grid-2">
+            <div className="form-group">
+              <label className="form-label">نسبة الأكسجين O2 (%)</label>
+              <input
+                type="number"
+                step="0.1"
+                value={tempData.oxygen_level}
+                onChange={(e) => setTempData({ ...tempData, oxygen_level: e.target.value })}
+                className="form-input"
+              />
+            </div>
+            <div className="form-group">
+              <label className="form-label">ضغط السحب (mbar)</label>
+              <input
+                type="number"
+                step="0.1"
+                value={tempData.smoke_pressure}
+                onChange={(e) => setTempData({ ...tempData, smoke_pressure: e.target.value })}
+                className="form-input"
               />
             </div>
           </div>
 
           <button
             type="submit"
-            style={{ padding: '10px', background: '#0f5132', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+            className="btn btn-primary"
+            style={{ width: '100%', marginTop: '0.5rem' }}
           >
-            حفظ القراءة 🌡️
+            <Save size={16} />
+            <span>حفظ قراءات الرقابة البيئية</span>
           </button>
         </form>
       </Modal>
 
       {/* Complete Batch Modal */}
-      <Modal isOpen={isCompleteModalOpen} onClose={() => setIsCompleteModalOpen(false)} title={`إنهاء وتوثيق الدفعة ${selectedBatch?.batch_number}`}>
-        <form onSubmit={handleCompleteBatch} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>وزن الرماد المتخلف النهائي (كغ) *</label>
+      <Modal
+        isOpen={isCompleteModalOpen}
+        onClose={() => setIsCompleteModalOpen(false)}
+        title={`توثيق إنهاء دورة الحرق: ${selectedBatch?.batch_number}`}
+        maxWidth="500px"
+      >
+        <form onSubmit={handleCompleteBatch} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="form-group">
+            <label className="form-label required">وزن الرماد المتخلف النهائي (كغ)</label>
             <input
               type="number"
               step="0.1"
               required
               value={completeData.bottom_ash_weight_kg}
               onChange={(e) => setCompleteData({ ...completeData, bottom_ash_weight_kg: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>استهلاك الوقود / الغاز (لتر) *</label>
+          <div className="form-group">
+            <label className="form-label required">استهلاك الوقود / الغاز (لتر)</label>
             <input
               type="number"
               step="0.1"
               required
               value={completeData.fuel_consumed_liters}
               onChange={(e) => setCompleteData({ ...completeData, fuel_consumed_liters: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
           <button
             type="submit"
-            style={{ padding: '10px', background: '#16a34a', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+            className="btn btn-primary"
+            style={{ width: '100%', marginTop: '0.5rem' }}
           >
-            توثيق إتمام المعالجة والحرق بنجاح ✅
+            <CheckCircle2 size={16} />
+            <span>توثيق إتمام المعالجة والحرق رسمياً</span>
           </button>
         </form>
       </Modal>

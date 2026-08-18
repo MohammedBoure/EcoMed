@@ -7,6 +7,14 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import {
+  ShieldCheck,
+  Lock,
+  User,
+  LogIn,
+  AlertCircle,
+  KeyRound
+} from 'lucide-react';
 
 export const LoginPage = () => {
   const [usernameOrEmail, setUsernameOrEmail] = useState('admin');
@@ -46,73 +54,116 @@ export const LoginPage = () => {
   };
 
   return (
-    <div style={{ maxWidth: '440px', margin: '3rem auto', background: '#ffffff', padding: '2.5rem', borderRadius: '12px', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}>
-      <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-        <h2 style={{ color: '#0f5132', margin: '0 0 6px 0' }}>🔐 تسجيل الدخول</h2>
-        <p style={{ color: '#64748b', fontSize: '0.9rem', margin: 0 }}>
-          المنظومة الرقمية لمعالجة وحرق النفايات الطبية والصيدلانية
-        </p>
-      </div>
+    <div style={{ maxWidth: '460px', margin: '3.5rem auto' }}>
+      <div className="card" style={{ boxShadow: 'var(--shadow-lg)' }}>
+        <div style={{ padding: '2rem 2.25rem 1.5rem', textAlign: 'center', borderBottom: '1px solid #f1f5f9' }}>
+          <div
+            style={{
+              width: '48px',
+              height: '48px',
+              borderRadius: '12px',
+              background: 'linear-gradient(135deg, #0d9488 0%, #047857 100%)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 1rem',
+              boxShadow: '0 4px 10px rgba(13, 148, 136, 0.3)',
+            }}
+          >
+            <ShieldCheck size={28} color="#ffffff" strokeWidth={2.2} />
+          </div>
 
-      {errorMessage && (
-        <div style={{ background: '#fee2e2', color: '#991b1b', padding: '10px 14px', borderRadius: '6px', marginBottom: '1rem', fontSize: '0.9rem' }}>
-          ⚠️ {errorMessage}
-        </div>
-      )}
-
-      <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px', fontSize: '0.9rem' }}>
-            اسم المستخدم أو البريد الإلكتروني
-          </label>
-          <input
-            type="text"
-            required
-            value={usernameOrEmail}
-            onChange={(e) => setUsernameOrEmail(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.95rem' }}
-          />
-        </div>
-
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px', fontSize: '0.9rem' }}>
-            كلمة المرور
-          </label>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.95rem' }}
-          />
+          <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.35rem 0' }}>
+            تسجيل الدخول للمنظومة
+          </h2>
+          <p style={{ color: '#64748b', fontSize: '0.86rem', margin: 0 }}>
+            المنظومة الوطنية لمعالجة وحرق النفايات الطبية والصيدلانية
+          </p>
         </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            backgroundColor: '#0f5132',
-            color: '#ffffff',
-            padding: '12px',
-            borderRadius: '6px',
-            border: 'none',
-            fontWeight: 'bold',
-            fontSize: '1rem',
-            cursor: 'pointer',
-            marginTop: '0.5rem',
-          }}
-        >
-          {loading ? 'جاري التحقق...' : 'دخول للمنظومة 🚀'}
-        </button>
-      </form>
+        <div className="card-body" style={{ padding: '2rem 2.25rem' }}>
+          {errorMessage && (
+            <div className="alert-box alert-danger" style={{ marginBottom: '1.25rem' }}>
+              <AlertCircle className="alert-icon" />
+              <div>{errorMessage}</div>
+            </div>
+          )}
 
-      <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9', fontSize: '0.85rem', color: '#64748b', textAlign: 'center' }}>
-        <p style={{ margin: '4px 0' }}>
-          حساب المشرف الافتراضي: <code>admin</code> / <code>admin123</code>
-        </p>
+          <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
+            <div className="form-group">
+              <label className="form-label required">اسم المستخدم أو البريد الإلكتروني</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="text"
+                  required
+                  value={usernameOrEmail}
+                  onChange={(e) => setUsernameOrEmail(e.target.value)}
+                  className="form-input"
+                  style={{ paddingRight: '2.5rem' }}
+                  placeholder="admin"
+                />
+                <User
+                  size={17}
+                  color="#94a3b8"
+                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label required">كلمة المرور</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="form-input"
+                  style={{ paddingRight: '2.5rem' }}
+                  placeholder="••••••••"
+                />
+                <Lock
+                  size={17}
+                  color="#94a3b8"
+                  style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary btn-lg"
+              style={{ width: '100%', marginTop: '0.5rem' }}
+            >
+              <LogIn size={18} />
+              <span>{loading ? 'جاري التحقق من الصلاحيات...' : 'دخول المنظومة'}</span>
+            </button>
+          </form>
+
+          <div
+            style={{
+              marginTop: '1.5rem',
+              paddingTop: '1.25rem',
+              borderTop: '1px solid #f1f5f9',
+              fontSize: '0.82rem',
+              color: '#64748b',
+              textAlign: 'center',
+              backgroundColor: '#f8fafc',
+              padding: '0.85rem',
+              borderRadius: '8px',
+            }}
+          >
+            <span>بيانات الدخول التجريبية للمشرف العام: </span>
+            <code style={{ background: '#e2e8f0', padding: '2px 6px', borderRadius: '4px', color: '#0f172a' }}>admin</code>
+            <span> / </span>
+            <code style={{ background: '#e2e8f0', padding: '2px 6px', borderRadius: '4px', color: '#0f172a' }}>admin123</code>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
 
 export default LoginPage;
+

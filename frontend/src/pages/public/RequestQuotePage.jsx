@@ -6,6 +6,18 @@
 
 import React, { useState } from 'react';
 import { publicService } from '../../services/publicService';
+import {
+  FileText,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  Building2,
+  Phone,
+  Mail,
+  User,
+  MapPin,
+  Scale
+} from 'lucide-react';
 
 export const RequestQuotePage = () => {
   const [formData, setFormData] = useState({
@@ -14,7 +26,7 @@ export const RequestQuotePage = () => {
     phone: '',
     email: '',
     facility_type: 'CLINIC',
-    city: 'Jijel',
+    city: 'جيجل',
     estimated_monthly_kg: 30,
     waste_types_selected: ['DASRI_INFECTIOUS'],
   });
@@ -29,18 +41,18 @@ export const RequestQuotePage = () => {
     setErrorMsg(null);
 
     try {
-      const res = await publicService.requestQuote({
+      await publicService.requestQuote({
         ...formData,
         estimated_monthly_kg: Number(formData.estimated_monthly_kg),
       });
-      setSuccessMsg('تم استلام طلبك بنجاح! سيتصل بكم فريقنا اللوجستي لتقديم عرض التسعيرة وإتمام العقد.');
+      setSuccessMsg('تم استلام طلبكم بنجاح! سيتصل بكم فريقنا اللوجستي لتقديم عرض التسعيرة وإتمام إجراءات الاتفاقية.');
       setFormData({
         facility_name: '',
         contact_person: '',
         phone: '',
         email: '',
         facility_type: 'CLINIC',
-        city: 'Jijel',
+        city: 'جيجل',
         estimated_monthly_kg: 30,
         waste_types_selected: ['DASRI_INFECTIOUS'],
       });
@@ -61,168 +73,184 @@ export const RequestQuotePage = () => {
   };
 
   return (
-    <div style={{ maxWidth: '700px', margin: '0 auto', background: '#ffffff', padding: '2rem', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-      <h2 style={{ color: '#0f5132', marginTop: 0 }}>📝 طلب تسعيرة وإبرام اتفاقية معالجة (Devis en ligne)</h2>
-      <p style={{ color: '#64748b' }}>
-        أدخل بيانات منشأتك الصحية وسيقوم فريقنا بإعداد مسودة الاتفاقية السنوية وشهادات المطابقة القانونية.
-      </p>
-
-      {successMsg && (
-        <div style={{ background: '#dcfce7', color: '#166534', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
-          ✅ {successMsg}
-        </div>
-      )}
-      {errorMsg && (
-        <div style={{ background: '#fee2e2', color: '#991b1b', padding: '1rem', borderRadius: '8px', marginBottom: '1rem' }}>
-          ❌ {errorMsg}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>اسم المنشأة الصحية / المخبر / الصيدلية *</label>
-          <input
-            type="text"
-            required
-            placeholder="مثال: مخبر الشفاء للتحاليل الطبية"
-            value={formData.facility_name}
-            onChange={(e) => setFormData({ ...formData, facility_name: e.target.value })}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-          />
+    <div style={{ maxWidth: '780px', margin: '0 auto' }}>
+      <div className="card">
+        <div className="card-header">
+          <div className="card-header-title">
+            <FileText size={20} color="#0f766e" />
+            <span>طلب تسعيرة وإبرام اتفاقية معالجة سنوية (Devis en ligne)</span>
+          </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>نوع المنشأة *</label>
-            <select
-              value={formData.facility_type}
-              onChange={(e) => setFormData({ ...formData, facility_type: e.target.value })}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+        <div className="card-body">
+          <p style={{ color: '#64748b', fontSize: '0.92rem', marginBottom: '1.5rem' }}>
+            أدخل بيانات منشأتك الصحية وسيقوم فريقنا بإعداد مسودة الاتفاقية السنوية وشهادات المطابقة القانونية لترخيص نشاطكم.
+          </p>
+
+          {successMsg && (
+            <div className="alert-box alert-success">
+              <CheckCircle2 className="alert-icon" />
+              <div>{successMsg}</div>
+            </div>
+          )}
+          {errorMsg && (
+            <div className="alert-box alert-danger">
+              <AlertCircle className="alert-icon" />
+              <div>{errorMsg}</div>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            <div className="form-group">
+              <label className="form-label required">اسم المنشأة الصحية / المخبر / الصيدلية</label>
+              <input
+                type="text"
+                required
+                placeholder="مثال: مخبر الشفاء للتحاليل الطبية"
+                value={formData.facility_name}
+                onChange={(e) => setFormData({ ...formData, facility_name: e.target.value })}
+                className="form-input"
+              />
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label required">نوع المنشأة</label>
+                <select
+                  value={formData.facility_type}
+                  onChange={(e) => setFormData({ ...formData, facility_type: e.target.value })}
+                  className="form-select"
+                >
+                  <option value="CLINIC">عيادة خاصة</option>
+                  <option value="LABORATORY">مخبر تحاليل طبية</option>
+                  <option value="PHARMACY">صيدلية</option>
+                  <option value="HOSPITAL">مستشفى</option>
+                  <option value="DENTAL_OFFICE">عيادة أسنان</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label required">البلدية / الولاية</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.city}
+                  onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label required">اسم الشخص المسؤول / الطبيب</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="د. أحمد بوقرة"
+                  value={formData.contact_person}
+                  onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label required">رقم الهاتف</label>
+                <input
+                  type="tel"
+                  required
+                  placeholder="0550 00 00 00"
+                  value={formData.phone}
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label">البريد الإلكتروني</label>
+                <input
+                  type="email"
+                  placeholder="contact@lab-example.dz"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">الوزن التقديري الشهري (كغ)</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={formData.estimated_monthly_kg}
+                  onChange={(e) => setFormData({ ...formData, estimated_monthly_kg: e.target.value })}
+                  className="form-input"
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">أصناف النفايات المطلوبة:</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.75rem', marginTop: '0.25rem' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.88rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={formData.waste_types_selected.includes('DASRI_INFECTIOUS')}
+                    onChange={() => toggleWaste('DASRI_INFECTIOUS')}
+                    style={{ accentColor: '#0f766e' }}
+                  />
+                  <span>أكياس صفراء (معدية)</span>
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.88rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={formData.waste_types_selected.includes('DASRI_SHARPS')}
+                    onChange={() => toggleWaste('DASRI_SHARPS')}
+                    style={{ accentColor: '#0f766e' }}
+                  />
+                  <span>حاويات حادة (إبر)</span>
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.88rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={formData.waste_types_selected.includes('EXPIRED_PHARMA')}
+                    onChange={() => toggleWaste('EXPIRED_PHARMA')}
+                    style={{ accentColor: '#0f766e' }}
+                  />
+                  <span>أدوية منتهية الصلاحية</span>
+                </label>
+
+                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.88rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={formData.waste_types_selected.includes('LAB_CHEMICAL')}
+                    onChange={() => toggleWaste('LAB_CHEMICAL')}
+                    style={{ accentColor: '#0f766e' }}
+                  />
+                  <span>مواد كيميائية ومخبرية</span>
+                </label>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary btn-lg"
+              style={{ marginTop: '0.75rem' }}
             >
-              <option value="CLINIC">عيادة خاصة</option>
-              <option value="LABORATORY">مخبر تحاليل طبية</option>
-              <option value="PHARMACY">صيدلية</option>
-              <option value="HOSPITAL">مستشفى</option>
-              <option value="DENTAL_OFFICE">عيادة أسنان</option>
-            </select>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>البلدية / الولاية *</label>
-            <input
-              type="text"
-              required
-              value={formData.city}
-              onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            />
-          </div>
+              <Send size={18} />
+              <span>{loading ? 'جاري الإرسال...' : 'إرسال طلب التسعيرة'}</span>
+            </button>
+          </form>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>اسم الشخص المسؤول / الطبيب *</label>
-            <input
-              type="text"
-              required
-              placeholder="د. أحمد بوقرة"
-              value={formData.contact_person}
-              onChange={(e) => setFormData({ ...formData, contact_person: e.target.value })}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>رقم الهاتف *</label>
-            <input
-              type="tel"
-              required
-              placeholder="0550 00 00 00"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>البريد الإلكتروني</label>
-          <input
-            type="email"
-            placeholder="contact@lab-example.dz"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-          />
-        </div>
-
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>الوزن التقديري الشهري (كغ)</label>
-          <input
-            type="number"
-            min="1"
-            value={formData.estimated_monthly_kg}
-            onChange={(e) => setFormData({ ...formData, estimated_monthly_kg: e.target.value })}
-            style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-          />
-        </div>
-
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '6px' }}>أصناف النفايات المطلوبة:</label>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
-                type="checkbox"
-                checked={formData.waste_types_selected.includes('DASRI_INFECTIOUS')}
-                onChange={() => toggleWaste('DASRI_INFECTIOUS')}
-              />
-              أكياس صفراء (معدية)
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
-                type="checkbox"
-                checked={formData.waste_types_selected.includes('DASRI_SHARPS')}
-                onChange={() => toggleWaste('DASRI_SHARPS')}
-              />
-              حاويات حادة (إبر)
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
-                type="checkbox"
-                checked={formData.waste_types_selected.includes('EXPIRED_PHARMA')}
-                onChange={() => toggleWaste('EXPIRED_PHARMA')}
-              />
-              أدوية منتهية الصلاحية
-            </label>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <input
-                type="checkbox"
-                checked={formData.waste_types_selected.includes('LAB_CHEMICAL')}
-                onChange={() => toggleWaste('LAB_CHEMICAL')}
-              />
-              مواد كيميائية ومخبرية
-            </label>
-          </div>
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            backgroundColor: '#0f5132',
-            color: '#ffffff',
-            padding: '12px',
-            borderRadius: '8px',
-            border: 'none',
-            fontWeight: 'bold',
-            fontSize: '1rem',
-            cursor: 'pointer',
-            marginTop: '1rem',
-          }}
-        >
-          {loading ? 'جاري الإرسال...' : 'إرسال طلب التسعيرة 🚀'}
-        </button>
-      </form>
+      </div>
     </div>
   );
 };
 
 export default RequestQuotePage;
+

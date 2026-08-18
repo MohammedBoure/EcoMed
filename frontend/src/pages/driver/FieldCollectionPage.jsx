@@ -9,6 +9,19 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { manifestService } from '../../services/manifestService';
 import { useAuth } from '../../context/AuthContext';
 import SignatureCanvas from '../../components/common/SignatureCanvas';
+import {
+  PenTool,
+  Scale,
+  Building2,
+  CheckCircle2,
+  ArrowRight,
+  Truck,
+  User,
+  Package,
+  ShieldCheck,
+  Save,
+  AlertCircle
+} from 'lucide-react';
 
 export const FieldCollectionPage = () => {
   const [searchParams] = useSearchParams();
@@ -32,7 +45,7 @@ export const FieldCollectionPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!clientSignature) {
-      alert('يرجى أخذ التوقيع الإلكتروني لمسؤول المنشأة الطبية على الشاشة.');
+      alert('يرجى أخذ التوقيع الإلكتروني لمسؤول المنشأة الطبية على الشاشة لتوثيق استمارة الـ BSD.');
       return;
     }
 
@@ -62,137 +75,191 @@ export const FieldCollectionPage = () => {
 
   if (success) {
     return (
-      <div style={{ maxWidth: '600px', margin: '2rem auto', background: '#ffffff', padding: '2rem', borderRadius: '12px', textAlign: 'center', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-        <span style={{ fontSize: '3rem' }}>✅</span>
-        <h2 style={{ color: '#0f5132', margin: '1rem 0 6px 0' }}>تم توثيق الاستلام الميداني وإصدار استمارة الـ BSD</h2>
-        <p style={{ color: '#475569', marginBottom: '1.5rem' }}>
-          تم تسجيل الوزن الفعلي ({certifiedWeight} كغ) وحفظ التوقيع الإلكتروني بنجاح في قاعدة البيانات المركزية.
-        </p>
-        <button
-          onClick={() => navigate('/driver/dashboard')}
-          style={{ background: '#0f5132', color: '#ffffff', padding: '10px 24px', borderRadius: '6px', border: 'none', fontWeight: 'bold', cursor: 'pointer' }}
-        >
-          العودة لمسار الجمع اليومي 🚚
-        </button>
+      <div style={{ maxWidth: '600px', margin: '3rem auto' }}>
+        <div className="card">
+          <div className="card-body" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
+            <div
+              style={{
+                width: '64px',
+                height: '64px',
+                borderRadius: '50%',
+                backgroundColor: '#ecfdf5',
+                color: '#059669',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                margin: '0 auto 1.25rem',
+              }}
+            >
+              <CheckCircle2 size={36} />
+            </div>
+
+            <h2 style={{ color: '#0f766e', margin: '0 0 0.5rem 0', fontSize: '1.4rem', fontWeight: 800 }}>
+              تم توثيق الاستلام الميداني وإصدار استمارة الـ BSD
+            </h2>
+            <p style={{ color: '#475569', marginBottom: '2rem', lineHeight: 1.6 }}>
+              تم تسجيل الوزن الفعلي المعاير ({certifiedWeight} كغ) وحفظ التوقيع الإلكتروني بنجاح في قاعدة البيانات المركزية.
+            </p>
+
+            <button
+              onClick={() => navigate('/driver/dashboard')}
+              className="btn btn-primary btn-lg"
+            >
+              <ArrowRight size={18} />
+              <span>العودة لمسار الجمع اليومي</span>
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ maxWidth: '650px', margin: '0 auto', background: '#ffffff', padding: '1.8rem', borderRadius: '12px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-      <h2 style={{ color: '#0f5132', margin: '0 0 4px 0' }}>✍️ توثيق استلام نفايات طبية ميدانياً (BSD)</h2>
-      <p style={{ color: '#64748b', marginBottom: '1.5rem' }}>
-        المنشأة: <strong>{facilityName}</strong> (طلب جمع رقم #{pickupId})
-      </p>
-
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-            الوزن المقاس على الميزان المعاير (كغ) *
-          </label>
-          <input
-            type="number"
-            step="0.1"
-            min="0.1"
-            required
-            placeholder="مثال: 18.5"
-            value={certifiedWeight}
-            onChange={(e) => setCertifiedWeight(e.target.value)}
-            style={{ width: '100%', padding: '12px', borderRadius: '6px', border: '2px solid #0f5132', fontSize: '1.2rem', fontWeight: 'bold', textAlign: 'center' }}
-          />
+    <div style={{ maxWidth: '720px', margin: '0 auto' }}>
+      <div className="card">
+        <div className="card-header">
+          <div className="card-header-title">
+            <PenTool size={20} color="#0f766e" />
+            <span>توثيق استلام نفايات طبية ميدانياً (وصل BSD)</span>
+          </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>نوع النفايات *</label>
-            <select
-              value={wasteTypeId}
-              onChange={(e) => setWasteTypeId(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+        <div className="card-body">
+          {/* Facility Pill */}
+          <div
+            style={{
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '8px',
+              padding: '0.85rem 1rem',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              marginBottom: '1.5rem',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Building2 size={18} color="#0f766e" />
+              <strong style={{ color: '#0f172a' }}>{facilityName}</strong>
+            </div>
+            <span className="badge badge-info">طلب رقم #{pickupId}</span>
+          </div>
+
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            {/* Prominent Certified Weight Input */}
+            <div className="form-group">
+              <label className="form-label required" style={{ fontSize: '1rem', fontWeight: 700, color: '#0f766e' }}>
+                <Scale size={18} />
+                <span>الوزن المقاس على الميزان المعاير (كغ)</span>
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0.1"
+                required
+                placeholder="مثال: 18.5"
+                value={certifiedWeight}
+                onChange={(e) => setCertifiedWeight(e.target.value)}
+                className="form-input"
+                style={{
+                  fontSize: '1.5rem',
+                  fontWeight: 800,
+                  textAlign: 'center',
+                  padding: '0.75rem',
+                  borderColor: '#0f766e',
+                  fontFamily: 'var(--font-latin)',
+                }}
+              />
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label required">صنف النفايات المستلمة</label>
+                <select
+                  value={wasteTypeId}
+                  onChange={(e) => setWasteTypeId(e.target.value)}
+                  className="form-select"
+                >
+                  <option value="1">نفايات حادة (إبر ومشارط - علب صفراء)</option>
+                  <option value="2">نفايات معدية وعلاجية (أكياس صفراء)</option>
+                  <option value="3">أدوية ومستحضرات منتهية الصلاحية</option>
+                  <option value="4">كواشف كيميائية ومخبرية</option>
+                </select>
+              </div>
+
+              <div className="form-group">
+                <label className="form-label required">نوع التغليف والحاويات</label>
+                <select
+                  value={packagingType}
+                  onChange={(e) => setPackagingType(e.target.value)}
+                  className="form-select"
+                >
+                  <option value="YELLOW_BOX">علب صفراء صلبة (Boîtes Jaunes)</option>
+                  <option value="SPECIAL_BAG">أكياس صفراء مخصصة (Sacs)</option>
+                  <option value="SAFETY_BOX_SHARPS">حاويات أمان الإبر (Safety Boxes)</option>
+                  <option value="DRUM">براميل محكمة الإغلاق (Fûts)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="form-grid-2">
+              <div className="form-group">
+                <label className="form-label required">عدد الحاويات / العلب المستلمة</label>
+                <input
+                  type="number"
+                  min="1"
+                  required
+                  value={containersCount}
+                  onChange={(e) => setContainersCount(e.target.value)}
+                  className="form-input"
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label required">اسم ممثل المنشأة / الطبيب الحاضر</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="مثال: د. كريم بلقاسم"
+                  value={clientSupervisorName}
+                  onChange={(e) => setClientSupervisorName(e.target.value)}
+                  className="form-input"
+                />
+              </div>
+            </div>
+
+            {/* Signature Canvas */}
+            <div className="form-group">
+              <SignatureCanvas
+                label="التوقيع الإلكتروني لمسؤول المنشأة الصحية"
+                onSave={(dataUrl) => setClientSignature(dataUrl)}
+                onClear={() => setClientSignature(null)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">ملاحظات ميدانية إضافية</label>
+              <input
+                type="text"
+                placeholder="حالة التغليف، التعقيم، أو تسليم أكياس جديدة..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="form-input"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="btn btn-primary btn-lg"
+              style={{ marginTop: '0.5rem' }}
             >
-              <option value="1">نفايات حادة (إبر ومشارط - علب صفراء)</option>
-              <option value="2">نفايات معدية وعلاجية (أكياس صفراء)</option>
-              <option value="3">أدوية ومستحضرات منتهية الصلاحية</option>
-              <option value="4">كواشف كيميائية ومخبرية</option>
-            </select>
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>نوع التغليف والحاويات</label>
-            <select
-              value={packagingType}
-              onChange={(e) => setPackagingType(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            >
-              <option value="YELLOW_BOX">علب صفراء صلبة (Boîtes Jaunes)</option>
-              <option value="SPECIAL_BAG">أكياس صفراء مخصصة (Sacs)</option>
-              <option value="SAFETY_BOX_SHARPS">حاويات أمان الإبر (Safety Boxes)</option>
-              <option value="DRUM">براميل محكمة الإغلاق (Fûts)</option>
-            </select>
-          </div>
+              <Save size={18} />
+              <span>{loading ? 'جاري توثيق الاستلام...' : 'حفظ وتوثيق استمارة الـ BSD رسمياً'}</span>
+            </button>
+          </form>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>عدد الحاويات / الأكياس *</label>
-            <input
-              type="number"
-              min="1"
-              required
-              value={containersCount}
-              onChange={(e) => setContainersCount(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            />
-          </div>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>اسم مسؤول المخبر / العيادة الموقع *</label>
-            <input
-              type="text"
-              required
-              placeholder="د. سمير حمداوي"
-              value={clientSupervisorName}
-              onChange={(e) => setClientSupervisorName(e.target.value)}
-              style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-            />
-          </div>
-        </div>
-
-        {/* Signature Pad */}
-        <div>
-          <SignatureCanvas
-            label="✍️ توقيع مسؤول المخبر / العيادة على الشاشة:"
-            onSave={(dataUrl) => setClientSignature(dataUrl)}
-          />
-        </div>
-
-        <div>
-          <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>ملاحظات ميدانية إضافية</label>
-          <input
-            type="text"
-            placeholder="حالة التغليف محكمة، إلخ..."
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            backgroundColor: '#0f5132',
-            color: '#ffffff',
-            padding: '14px',
-            borderRadius: '8px',
-            border: 'none',
-            fontWeight: 'bold',
-            fontSize: '1.1rem',
-            cursor: 'pointer',
-            marginTop: '1rem',
-          }}
-        >
-          {loading ? 'جاري توثيق الاستلام...' : 'تأكيد الاستلام وإصدار وصل الـ BSD 📱'}
-        </button>
-      </form>
+      </div>
     </div>
   );
 };

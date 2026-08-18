@@ -9,6 +9,18 @@ import { invoiceService } from '../../services/invoiceService';
 import { clientService } from '../../services/clientService';
 import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
+import {
+  CreditCard,
+  Receipt,
+  Plus,
+  RefreshCw,
+  FileText,
+  Building2,
+  Calendar,
+  Save,
+  CheckCircle2,
+  ArrowDownRight
+} from 'lucide-react';
 
 export const InvoicesPage = () => {
   const [clients, setClients] = useState([]);
@@ -129,131 +141,209 @@ export const InvoicesPage = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <div>
-          <h2 style={{ color: '#0f5132', margin: 0 }}>💰 إدارة الفوترة والمدفوعات وكشوف الحسابات</h2>
-          <small style={{ color: '#64748b' }}>إصدار الفواتير الدورية بالوزن الفعلي وتتبع المدفوعات وسجل الأستاذ</small>
+      {/* Header */}
+      <div className="page-header">
+        <div className="page-title-group">
+          <h1 className="page-title">
+            <CreditCard className="title-icon" />
+            <span>إدارة الفوترة والمدفوعات وكشوف الحسابات</span>
+          </h1>
+          <p className="page-subtitle">
+            إصدار الفواتير الدورية بالوزن الفعلي وتتبع المدفوعات والديون المستحقة
+          </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button
-            onClick={() => setIsInvoiceModalOpen(true)}
-            style={{ background: '#0f5132', color: '#ffffff', border: 'none', padding: '10px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
-          >
-            ➕ إنشاء فاتورة جديدة
+        <div className="page-actions">
+          <button onClick={() => setIsInvoiceModalOpen(true)} className="btn btn-primary">
+            <Plus size={16} />
+            <span>إنشاء فاتورة جديدة</span>
           </button>
-          <button
-            onClick={() => setIsPaymentModalOpen(true)}
-            style={{ background: '#0284c7', color: '#ffffff', border: 'none', padding: '10px 16px', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
-          >
-            💵 تسجيل دفعة سداد
+          <button onClick={() => setIsPaymentModalOpen(true)} className="btn btn-accent">
+            <Receipt size={16} />
+            <span>تسجيل دفعة سداد</span>
           </button>
         </div>
       </div>
 
-      {/* Select Client Selector */}
-      <div style={{ background: '#ffffff', padding: '1.2rem', borderRadius: '8px', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <strong>اختر المنشأة الصحية لعرض كشف حسابها المالي:</strong>
-        <select
-          value={selectedClientId}
-          onChange={(e) => handleClientChange(e.target.value)}
-          style={{ flex: 1, padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: 'bold' }}
-        >
-          {clients.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.facility_name} ({c.client_code}) - الرصيد الحالي: {Number(c.account_balance).toLocaleString()} دج
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Financial Statement Summary */}
-      {statement && (
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
-          {/* Invoices List */}
-          <div style={{ background: '#ffffff', padding: '1.5rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ marginTop: 0, color: '#0f172a' }}>📄 فواتير المنشأة</h3>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'right' }}>
-              <thead>
-                <tr style={{ borderBottom: '2px solid #f1f5f9', color: '#64748b' }}>
-                  <th style={{ padding: '8px' }}>رقم الفاتورة</th>
-                  <th style={{ padding: '8px' }}>تاريخ الإصدار</th>
-                  <th style={{ padding: '8px' }}>المبلغ الإجمالي (TTC)</th>
-                  <th style={{ padding: '8px' }}>المسدد</th>
-                  <th style={{ padding: '8px' }}>المتبقي</th>
-                  <th style={{ padding: '8px' }}>الحالة</th>
-                </tr>
-              </thead>
-              <tbody>
-                {statement.invoices?.length > 0 ? (
-                  statement.invoices.map((inv) => (
-                    <tr key={inv.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '10px 8px', fontWeight: 'bold' }}>{inv.invoice_number}</td>
-                      <td style={{ padding: '10px 8px' }}>{inv.issue_date}</td>
-                      <td style={{ padding: '10px 8px', fontWeight: 'bold' }}>{Number(inv.total_ttc).toLocaleString()} دج</td>
-                      <td style={{ padding: '10px 8px', color: '#047857' }}>{Number(inv.paid_amount).toLocaleString()} دج</td>
-                      <td style={{ padding: '10px 8px', color: '#dc2626', fontWeight: 'bold' }}>{Number(inv.balance_due).toLocaleString()} دج</td>
-                      <td style={{ padding: '10px 8px' }}>
-                        <StatusBadge status={inv.status} />
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="6" style={{ textAlign: 'center', padding: '1.5rem', color: '#94a3b8' }}>
-                      لا توجد فواتير مسجلة
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+      {/* Select Client Selector Card */}
+      <div className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card-body" style={{ padding: '1rem 1.25rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0f766e', fontWeight: 700, fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
+              <Building2 size={18} />
+              <span>المنشأة الصحية:</span>
+            </div>
+            <select
+              value={selectedClientId}
+              onChange={(e) => handleClientChange(e.target.value)}
+              className="form-select"
+              style={{ fontWeight: 600 }}
+            >
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.facility_name} ({c.client_code}) - الرصيد الحالي: {Number(c.account_balance).toLocaleString()} دج
+                </option>
+              ))}
+            </select>
           </div>
+        </div>
+      </div>
 
-          {/* Account Balance & Payments */}
-          <div style={{ background: '#ffffff', padding: '1.5rem', borderRadius: '10px', boxShadow: '0 2px 4px rgba(0,0,0,0.05)' }}>
-            <h3 style={{ marginTop: 0, color: '#0f172a' }}>💳 الرصيد وسندات التسديد</h3>
-            <div style={{ background: '#f8fafc', padding: '1rem', borderRadius: '8px', borderRight: '4px solid #dc2626', marginBottom: '1rem' }}>
-              <span style={{ color: '#64748b', fontSize: '0.85rem' }}>إجمالي الرصيد المستحق الحالي:</span>
-              <h2 style={{ margin: '4px 0 0 0', color: '#dc2626' }}>
-                {Number(statement.current_balance || 0).toLocaleString()} دج
-              </h2>
+      {/* Financial Statement Summary Grid */}
+      {statement && (
+        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem' }}>
+          {/* Invoices List Card */}
+          <div className="card">
+            <div className="card-header">
+              <div className="card-header-title">
+                <FileText size={18} color="#0f766e" />
+                <span>فواتير المنشأة المسجلة</span>
+              </div>
             </div>
 
-            <h4 style={{ margin: '1rem 0 6px 0', color: '#334155' }}>أحدث عمليات السداد:</h4>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {statement.payments?.map((pay) => (
-                <div key={pay.id} style={{ padding: '8px', background: '#ecfdf5', borderRadius: '6px', fontSize: '0.85rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 'bold', color: '#065f46' }}>
-                    <span>{pay.payment_number} ({pay.payment_method})</span>
-                    <span>+{Number(pay.amount).toLocaleString()} دج</span>
-                  </div>
-                  <small style={{ color: '#64748b' }}>بتاريخ: {pay.payment_date}</small>
+            <div style={{ padding: 0 }}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>رقم الفاتورة</th>
+                    <th>تاريخ الإصدار</th>
+                    <th>الإجمالي (TTC)</th>
+                    <th>المسدد</th>
+                    <th>المتبقي</th>
+                    <th>الحالة</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {statement.invoices?.length > 0 ? (
+                    statement.invoices.map((inv) => (
+                      <tr key={inv.id}>
+                        <td className="cell-primary" style={{ fontFamily: 'var(--font-latin)' }}>
+                          {inv.invoice_number}
+                        </td>
+                        <td style={{ fontFamily: 'var(--font-latin)' }}>{inv.issue_date}</td>
+                        <td style={{ fontWeight: 700, fontFamily: 'var(--font-latin)' }}>
+                          {Number(inv.total_ttc).toLocaleString()} دج
+                        </td>
+                        <td style={{ color: '#059669', fontWeight: 600, fontFamily: 'var(--font-latin)' }}>
+                          {Number(inv.paid_amount).toLocaleString()} دج
+                        </td>
+                        <td style={{ color: Number(inv.balance_due) > 0 ? '#e11d48' : '#64748b', fontWeight: 700, fontFamily: 'var(--font-latin)' }}>
+                          {Number(inv.balance_due).toLocaleString()} دج
+                        </td>
+                        <td>
+                          <StatusBadge status={inv.status} />
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="6" style={{ textAlign: 'center', padding: '2rem', color: '#94a3b8' }}>
+                        لا توجد فواتير مسجلة لهذه المنشأة
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Account Balance & Recent Payments Card */}
+          <div className="card">
+            <div className="card-header">
+              <div className="card-header-title">
+                <Receipt size={18} color="#0f766e" />
+                <span>كشف الرصيد وسندات السداد</span>
+              </div>
+            </div>
+
+            <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div
+                style={{
+                  background: Number(statement.current_balance || 0) > 0 ? '#fff1f2' : '#f0fdf4',
+                  padding: '1rem 1.25rem',
+                  borderRadius: '8px',
+                  border: `1px solid ${Number(statement.current_balance || 0) > 0 ? '#fecdd3' : '#bbf7d0'}`,
+                }}
+              >
+                <span style={{ color: '#64748b', fontSize: '0.82rem' }}>إجمالي الرصيد المستحق الحالي:</span>
+                <div
+                  style={{
+                    fontSize: '1.6rem',
+                    fontWeight: 800,
+                    marginTop: '4px',
+                    fontFamily: 'var(--font-latin)',
+                    color: Number(statement.current_balance || 0) > 0 ? '#e11d48' : '#059669',
+                  }}
+                >
+                  {Number(statement.current_balance || 0).toLocaleString()} <span style={{ fontSize: '0.9rem' }}>دج</span>
                 </div>
-              ))}
+              </div>
+
+              <div>
+                <h4 style={{ margin: '0 0 8px 0', fontSize: '0.9rem', color: '#0f172a' }}>أحدث عمليات السداد الموثقة:</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {statement.payments?.length > 0 ? (
+                    statement.payments.map((pay) => (
+                      <div
+                        key={pay.id}
+                        style={{
+                          padding: '0.75rem',
+                          background: '#f8fafc',
+                          borderRadius: '6px',
+                          border: '1px solid #e2e8f0',
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{pay.payment_number}</span>
+                          <span style={{ color: '#059669', fontWeight: 800, fontFamily: 'var(--font-latin)' }}>
+                            +{Number(pay.amount).toLocaleString()} دج
+                          </span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '0.78rem', marginTop: '3px' }}>
+                          <span>{pay.payment_method}</span>
+                          <span style={{ fontFamily: 'var(--font-latin)' }}>{pay.payment_date}</span>
+                        </div>
+                      </div>
+                    ))
+                  ) : (
+                    <small style={{ color: '#94a3b8' }}>لا توجد سندات سداد مسجلة مؤخراً</small>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {/* Create Invoice Modal */}
-      <Modal isOpen={isInvoiceModalOpen} onClose={() => setIsInvoiceModalOpen(false)} title="إنشاء فاتورة خدمات جديدة" maxWidth="680px">
-        <form onSubmit={handleCreateInvoice} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>تاريخ الاستحقاق *</label>
+      <Modal
+        isOpen={isInvoiceModalOpen}
+        onClose={() => setIsInvoiceModalOpen(false)}
+        title="إنشاء فاتورة خدمات معالجة جديدة"
+        maxWidth="680px"
+      >
+        <form onSubmit={handleCreateInvoice} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="form-group">
+            <label className="form-label required">تاريخ الاستحقاق</label>
             <input
               type="date"
               required
               value={invoiceForm.due_date}
               onChange={(e) => setInvoiceForm({ ...invoiceForm, due_date: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <strong>بنود الفاتورة:</strong>
-              <button type="button" onClick={handleAddItem} style={{ fontSize: '0.85rem', padding: '4px 8px', cursor: 'pointer' }}>
-                ➕ إضافة بند
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <strong style={{ fontSize: '0.9rem', color: '#0f172a' }}>بنود الفاتورة:</strong>
+              <button
+                type="button"
+                onClick={handleAddItem}
+                className="btn btn-secondary btn-sm"
+              >
+                <Plus size={13} />
+                <span>إضافة بند</span>
               </button>
             </div>
 
@@ -264,65 +354,71 @@ export const InvoicesPage = () => {
                   placeholder="الوصف"
                   value={item.description}
                   onChange={(e) => handleItemChange(idx, 'description', e.target.value)}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="form-input"
                 />
                 <input
                   type="number"
                   placeholder="الوزن KG"
                   value={item.quantity_kg}
                   onChange={(e) => handleItemChange(idx, 'quantity_kg', e.target.value)}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="form-input"
                 />
                 <input
                   type="number"
                   placeholder="السعر دج"
                   value={item.unit_price_ht}
                   onChange={(e) => handleItemChange(idx, 'unit_price_ht', e.target.value)}
-                  style={{ padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="form-input"
                 />
               </div>
             ))}
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button
               type="button"
               onClick={() => setIsInvoiceModalOpen(false)}
-              style={{ padding: '8px 16px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer' }}
+              className="btn btn-secondary"
             >
               إلغاء
             </button>
             <button
               type="submit"
-              style={{ padding: '8px 20px', background: '#0f5132', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+              className="btn btn-primary"
             >
-              حفظ وإصدار الفاتورة 📄
+              <Save size={16} />
+              <span>إصدار الفاتورة وتحديث الرصيد</span>
             </button>
           </div>
         </form>
       </Modal>
 
       {/* Record Payment Modal */}
-      <Modal isOpen={isPaymentModalOpen} onClose={() => setIsPaymentModalOpen(false)} title="تسجيل دفعة سداد للعميل">
-        <form onSubmit={handleRecordPayment} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>المبلغ المسدد (دج) *</label>
+      <Modal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        title="تسجيل دفعة سداد مالية"
+        maxWidth="500px"
+      >
+        <form onSubmit={handleRecordPayment} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+          <div className="form-group">
+            <label className="form-label required">المبلغ المسدد (دج)</label>
             <input
               type="number"
               required
               min="1"
               value={paymentForm.amount}
               onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>طريقة السداد *</label>
+          <div className="form-group">
+            <label className="form-label required">طريقة السداد</label>
             <select
               value={paymentForm.payment_method}
               onChange={(e) => setPaymentForm({ ...paymentForm, payment_method: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-select"
             >
               <option value="BANK_TRANSFER">تحويل بنكي (Virement BNA / CPA / BDL)</option>
               <option value="CHECK">شيك بنكي (Chèque)</option>
@@ -331,30 +427,31 @@ export const InvoicesPage = () => {
             </select>
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>رقم المرجع / الشيك / الحوالة</label>
+          <div className="form-group">
+            <label className="form-label">رقم المرجع / الشيك / الحوالة</label>
             <input
               type="text"
               placeholder="VIR-2026-0045"
               value={paymentForm.transaction_reference}
               onChange={(e) => setPaymentForm({ ...paymentForm, transaction_reference: e.target.value })}
-              style={{ width: '100%', padding: '8px', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="form-input"
             />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '1rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
             <button
               type="button"
               onClick={() => setIsPaymentModalOpen(false)}
-              style={{ padding: '8px 16px', background: '#f1f5f9', border: '1px solid #cbd5e1', borderRadius: '6px', cursor: 'pointer' }}
+              className="btn btn-secondary"
             >
               إلغاء
             </button>
             <button
               type="submit"
-              style={{ padding: '8px 20px', background: '#0284c7', color: '#ffffff', border: 'none', borderRadius: '6px', fontWeight: 'bold', cursor: 'pointer' }}
+              className="btn btn-accent"
             >
-              تسجيل السداد 💵
+              <CheckCircle2 size={16} />
+              <span>توثيق السداد</span>
             </button>
           </div>
         </form>

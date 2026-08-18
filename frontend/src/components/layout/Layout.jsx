@@ -15,14 +15,16 @@ export const Layout = ({ children, hideSidebar = false }) => {
   const showSidebar = isAuthenticated && !hideSidebar;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', direction: 'rtl', fontFamily: 'system-ui, sans-serif' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', direction: 'rtl' }}>
       <Navbar />
 
       <div style={{ display: 'flex', flex: 1 }}>
         {showSidebar && <Sidebar />}
 
-        <main style={{ flex: 1, padding: '1.5rem 2rem', backgroundColor: '#f1f5f9', overflowY: 'auto' }}>
-          {children}
+        <main style={{ flex: 1, padding: '2rem', backgroundColor: '#f4f6f8', overflowY: 'auto' }}>
+          <div style={{ maxWidth: '1360px', margin: '0 auto' }}>
+            {children}
+          </div>
         </main>
       </div>
 
@@ -32,3 +34,4 @@ export const Layout = ({ children, hideSidebar = false }) => {
 };
 
 export default Layout;
+

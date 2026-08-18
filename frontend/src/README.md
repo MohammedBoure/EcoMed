@@ -9,6 +9,7 @@
 | الملف / المجلد | الوصف والمسؤولية |
 | :--- | :--- |
 | [`main.jsx`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/main.jsx) | نقطة انطلاق التطبيق وتثبيته في الـ DOM. |
+| [`index.css`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/index.css) | نظام التصميم الموحد، المتغيرات اللونية المؤسسية، وفئات التنسيق الشاملة. |
 | [`App.jsx`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/App.jsx) | المكون الرئيسي ومصفوفة مسارات التطبيق وحماية الأدوار. |
 | [`api/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/api/README.md) | عميل Axios المركزي مع حقن توكن الـ JWT وتجديده التلقائي. |
 | [`context/`](file:///C:/Users/moham/Desktop/New%20folder/frontend/src/context/README.md) | سياق المصادقة وإدارة الجلسات والأدوار (`AuthContext`). |
