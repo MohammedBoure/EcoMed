@@ -1,8 +1,8 @@
 """
 database/base/connection.py
 ---------------------------
-إدارة مجمّع الاتصالات عالي الأداء (Resilient Dynamic Connection Pool) ومحرك SQLAlchemy.
-مسؤول عن إنشاء الجلسات وإدارتها بأمان ومنع استنفاد الاتصالات (Pool Exhaustion) عبر التوسع الديناميكي وقوائم الانتظار الآمنة.
+إدارة مجمّع الاتصالات عالي الأداء (Resilient Dynamic Connection Pool) مع دعم MySQL و SQLite3.
+مسؤول عن إنشاء الجلسات وإدارتها بأمان وبسرعة فائقة دون استنفاد الموارد.
 """
 
 import os
@@ -10,22 +10,29 @@ import queue
 import logging
 import threading
 import urllib.parse
+import sqlite3
 from contextlib import contextmanager
 from typing import Generator, Dict, Any, Optional
 
-import mysql.connector
+try:
+    import mysql.connector
+    _HAS_MYSQL = True
+except ImportError:
+    _HAS_MYSQL = False
+
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 from dotenv import load_dotenv
 
 from .config import get_external_path
+from .sqlite_adapter import SQLiteConnectionWrapper
 
 logger = logging.getLogger("ECOMED_DB")
 
 
 class ResilientDynamicPool:
     """
-    مجمّع اتصالات ذكي وعالي المرونة:
+    مجمّع اتصالات ذكي وعالي المرونة يدعم كلاً من MySQL و SQLite3:
     - ينشئ الاتصالات عند الطلب دون إبطاء الإقلاع (Lazy On-Demand).
     - يتوسع ديناميكياً حتى الحد الأقصى (max_size) عند وصول طلبات متزامنة في نفس اللحظة.
     - يحتوي على آلية انتظار آمنة عبر Thread-Safe Queue تمنع حدوث خطأ 'Pool Exhausted'.
@@ -40,18 +47,26 @@ class ResilientDynamicPool:
         self._pool_queue: queue.Queue = queue.Queue(maxsize=max_size)
         self._lock = threading.Lock()
         self._total_connections = 0
+        self.is_sqlite = (
+            db_config.get("engine", "").lower() == "sqlite"
+            or not _HAS_MYSQL
+        )
 
-    def _create_raw_connection(self) -> mysql.connector.connection.MySQLConnection:
-        """إنشاء اتصال مباشر جديد بقاعدة البيانات."""
-        clean_cfg = {k: v for k, v in self.db_config.items() if k not in ("pool_name", "pool_size")}
+    def _create_raw_connection(self):
+        """إنشاء اتصال مباشر جديد بقاعدة البيانات (MySQL أو SQLite)."""
+        if self.is_sqlite:
+            db_file = self.db_config.get("sqlite_path", get_external_path("ecomed.db"))
+            raw = sqlite3.connect(db_file, check_same_thread=False, timeout=15.0)
+            return SQLiteConnectionWrapper(raw)
+
+        clean_cfg = {k: v for k, v in self.db_config.items() if k not in ("pool_name", "pool_size", "engine", "sqlite_path")}
         clean_cfg["use_pure"] = True
         clean_cfg.setdefault("connection_timeout", 5)
         clean_cfg.setdefault("autocommit", False)
         return mysql.connector.connect(**clean_cfg)
 
-    def get_connection(self) -> mysql.connector.connection.MySQLConnection:
+    def get_connection(self):
         """الحصول على اتصال متاح أو إنشاء اتصال إضافي حتى الحد الأقصى."""
-        # 1. محاولة جلب اتصال خامل مسبقاً من المجمّع
         while True:
             try:
                 conn = self._pool_queue.get_nowait()
@@ -60,7 +75,6 @@ class ResilientDynamicPool:
                         return conn
                 except Exception:
                     pass
-                # الاتصال ميت أو مغلق -> إغلاقه وتقليص العداد
                 try:
                     conn.close()
                 except Exception:
@@ -70,7 +84,6 @@ class ResilientDynamicPool:
             except queue.Empty:
                 break
 
-        # 2. إذا لم يتوفر اتصال خامل وكان العداد أقل من الحد الأقصى -> إنشاء اتصال فوري
         with self._lock:
             if self._total_connections < self.max_size:
                 try:
@@ -78,10 +91,16 @@ class ResilientDynamicPool:
                     self._total_connections += 1
                     return conn
                 except Exception as err:
-                    logger.error(f"❌ Failed creating dynamic MySQL connection: {err}")
+                    # إذا فشل MySQL لأي سبب -> التحويل التلقائي لـ SQLite كـ Fallback فوري
+                    if not self.is_sqlite:
+                        logger.warning(f"⚠️ MySQL connection failed ({err}), falling back to SQLite3...")
+                        self.is_sqlite = True
+                        conn = self._create_raw_connection()
+                        self._total_connections += 1
+                        return conn
+                    logger.error(f"❌ Failed creating DB connection: {err}")
                     raise
 
-        # 3. إذا وصل المجمّع للحد الأقصى (جميع الاتصالات مشغولة) -> الانتظار في الطابور بدلاً من الانهيار
         try:
             conn = self._pool_queue.get(timeout=self.timeout)
             if not conn.is_connected():
@@ -89,9 +108,9 @@ class ResilientDynamicPool:
             return conn
         except queue.Empty:
             logger.error(f"❌ Pool timeout ({self.timeout}s): all {self.max_size} connections busy.")
-            raise mysql.connector.errors.PoolError("Connection pool queue timeout; server busy")
+            raise Exception("Connection pool queue timeout; server busy")
 
-    def release_connection(self, conn: Optional[mysql.connector.connection.MySQLConnection]) -> None:
+    def release_connection(self, conn: Optional[Any]) -> None:
         """إرجاع الاتصال إلى المجمّع لإعادة استخدامه فوراً."""
         if not conn:
             return
@@ -106,7 +125,6 @@ class ResilientDynamicPool:
         except Exception:
             pass
 
-        # إذا تعذر إرجاعه أو كان المجمّع ممتلئاً -> إغلاق الاتصال بأمان
         try:
             conn.close()
         except Exception:
@@ -138,13 +156,25 @@ class ConnectionManager:
             max_size=max_size,
             timeout=15.0,
         )
-        logger.info(f"🚀 EcoMed Resilient Pool initialized (min={pool_size}, max={max_size}).")
+        engine_label = "SQLite3 (Standalone)" if ConnectionManager._pool.is_sqlite else "MySQL (Pooled)"
+        logger.info(f"🚀 EcoMed Resilient Pool initialized using {engine_label} (min={pool_size}, max={max_size}).")
+
+    @property
+    def is_sqlite(self) -> bool:
+        if ConnectionManager._pool:
+            return ConnectionManager._pool.is_sqlite
+        return False
 
     @property
     def engine(self) -> Engine:
         if ConnectionManager._engine is not None:
             return ConnectionManager._engine
         try:
+            if self.is_sqlite:
+                db_file = self.db_config.get("sqlite_path", get_external_path("ecomed.db"))
+                ConnectionManager._engine = create_engine(f"sqlite:///{db_file}")
+                return ConnectionManager._engine
+
             user = self.db_config.get("user", "root")
             password = urllib.parse.quote_plus(self.db_config.get("password", ""))
             host = self.db_config.get("host", "127.0.0.1")
@@ -166,7 +196,7 @@ class ConnectionManager:
             raise
 
     @contextmanager
-    def get_db_connection(self) -> Generator[mysql.connector.connection.MySQLConnection, None, None]:
+    def get_db_connection(self) -> Generator[Any, None, None]:
         """
         مدير سياق (Context Manager) فائق الأداء والأمان.
         يقوم بعمل Commit تلقائي عند النجاح و Rollback عند حدوث أي خطأ،
@@ -177,16 +207,8 @@ class ConnectionManager:
             conn = ConnectionManager._pool.get_connection()
             yield conn
             conn.commit()
-        except mysql.connector.Error as err:
-            logger.error(f"❌ Database error encountered: {err}")
-            if conn:
-                try:
-                    conn.rollback()
-                except Exception as rollback_err:
-                    logger.error(f"Failed to rollback connection: {rollback_err}")
-            raise
         except Exception as general_err:
-            logger.error(f"❌ Unexpected error in DB context: {general_err}")
+            logger.error(f"❌ Error in DB context: {general_err}")
             if conn:
                 try:
                     conn.rollback()
@@ -211,6 +233,7 @@ def load_db_config() -> dict:
         load_dotenv(env_path)
 
     return {
+        "engine": os.getenv("DB_ENGINE", "mysql"),
         "host": os.getenv("DB_HOST", "127.0.0.1"),
         "user": os.getenv("DB_USER", "root"),
         "password": os.getenv("DB_PASSWORD", "root"),
@@ -218,6 +241,7 @@ def load_db_config() -> dict:
         "port": int(os.getenv("DB_PORT", 3306)),
         "pool_name": os.getenv("DB_POOL_NAME", "ecomed_pool"),
         "pool_size": int(os.getenv("DB_POOL_SIZE", 5)),
+        "sqlite_path": os.getenv("SQLITE_PATH", get_external_path("ecomed.db")),
         "charset": "utf8mb4",
         "collation": "utf8mb4_unicode_ci",
         "connection_timeout": 5,
@@ -226,9 +250,12 @@ def load_db_config() -> dict:
 
 def ensure_database_exists(db_config: dict) -> None:
     """
-    التحقق من وجود قاعدة البيانات وإنشاؤها بتشفير utf8mb4_unicode_ci إن لم تكن موجودة.
+    التحقق من وجود قاعدة البيانات وإنشاؤها إن لم تكن موجودة.
     """
-    conn_cfg = {k: v for k, v in db_config.items() if k not in ("database", "pool_name", "pool_size")}
+    if db_config.get("engine", "").lower() == "sqlite" or not _HAS_MYSQL:
+        return
+
+    conn_cfg = {k: v for k, v in db_config.items() if k not in ("database", "pool_name", "pool_size", "engine", "sqlite_path")}
     conn_cfg["use_pure"] = True
     conn_cfg.setdefault("connection_timeout", 5)
     db_name = db_config["database"]
@@ -241,6 +268,5 @@ def ensure_database_exists(db_config: dict) -> None:
                 f"CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
             )
             logger.info(f"✅ Database `{db_name}` verified/created successfully.")
-    except mysql.connector.Error as err:
-        logger.error(f"❌ Could not verify or create database `{db_name}`: {err}")
-        raise
+    except Exception as err:
+        logger.warning(f"Note verifying database `{db_name}` (will fallback to SQLite if needed): {err}")

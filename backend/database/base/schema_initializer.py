@@ -51,6 +51,9 @@ ALL_SCHEMA_QUERIES = (
 SCHEMA_FINGERPRINT_KEY = "schema_fingerprint_ecomed"
 
 
+from .sqlite_tables import SQLITE_TABLES_DDL, SQLITE_SEED_QUERIES
+
+
 class SchemaInitializer:
     """
     مسؤول عن الفحص الذاتي وتهيئة وتحديث مخطط قاعدة البيانات (Schema) تلقائياً
@@ -63,9 +66,18 @@ class SchemaInitializer:
     def initialize(self, force: bool = False) -> None:
         """تهيئة أو تحديث الجداول والـ Views والـ Indexes."""
         try:
-            fingerprint = self._schema_fingerprint()
             with self._cm.get_db_connection() as conn:
                 cursor = conn.cursor()
+
+                # إذا كان المحرك SQLite
+                if getattr(self._cm, "is_sqlite", False):
+                    for ddl in SQLITE_TABLES_DDL + SQLITE_SEED_QUERIES:
+                        cursor.execute(ddl)
+                    self._create_default_admin(cursor)
+                    logger.info("✅ EcoMed SQLite Schema initialized successfully.")
+                    return
+
+                fingerprint = self._schema_fingerprint()
                 if not force and self._is_schema_current(cursor, fingerprint):
                     self._create_default_admin(cursor)
                     logger.info("⚡ EcoMed Schema is up-to-date; startup checks bypassed.")
@@ -85,7 +97,7 @@ class SchemaInitializer:
                     conn.commit()
 
                 logger.info("✅ EcoMed Schema initialized/updated successfully.")
-        except mysql.connector.Error as err:
+        except Exception as err:
             logger.error(f"❌ Failed to initialize EcoMed schema: {err}")
             raise
 
@@ -153,10 +165,19 @@ class SchemaInitializer:
     def _create_default_admin(self, cursor) -> None:
         """إنشاء حسابات تجريبية افتراضية للمدير العام، السائق، والمنشآت الصحية (مخبر تحاليل وعيادة)."""
         try:
-            import bcrypt
-
             def hash_pwd(p: str) -> str:
-                return bcrypt.hashpw(p.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+                try:
+                    import bcrypt
+                    return bcrypt.hashpw(p.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+                except ImportError:
+                    pass
+                try:
+                    from passlib.hash import bcrypt as passlib_bcrypt
+                    return passlib_bcrypt.hash(p)
+                except ImportError:
+                    pass
+                import hashlib
+                return "$sha256$" + hashlib.sha256(p.encode("utf-8")).hexdigest()
 
             # 1. المدير العام
             cursor.execute(

@@ -1,0 +1,16 @@
+[Unit]
+Description=EcoMed Medical & Pharmaceutical Waste Management Platform Frontend
+After=network.target
+
+[Service]
+Type=simple
+User=server
+WorkingDirectory=/home/server/ecomed-platform/frontend
+ExecStart=/usr/bin/npx serve -s dist -l 9011
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

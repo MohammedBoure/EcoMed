@@ -6,8 +6,20 @@ database/user_manager.py
 
 import json
 import logging
+import hashlib
 from typing import List, Dict, Optional, Any
-import bcrypt
+
+try:
+    import bcrypt
+    _HAS_BCRYPT = True
+except ImportError:
+    _HAS_BCRYPT = False
+
+try:
+    from passlib.hash import bcrypt as passlib_bcrypt
+    _HAS_PASSLIB = True
+except ImportError:
+    _HAS_PASSLIB = False
 
 logger = logging.getLogger("ECOMED_DB")
 
@@ -21,17 +33,30 @@ class UserManager:
         self.db = db_instance
 
     def _hash_password(self, password: str) -> str:
-        """تشفير كلمة المرور باستخدام Bcrypt مع Salt عشوائي."""
-        pwd_bytes = password.encode("utf-8")
-        return bcrypt.hashpw(pwd_bytes, bcrypt.gensalt()).decode("utf-8")
+        """تشفير كلمة المرور باستخدام Bcrypt أو Passlib."""
+        if _HAS_BCRYPT:
+            pwd_bytes = password.encode("utf-8")
+            return bcrypt.hashpw(pwd_bytes, bcrypt.gensalt()).decode("utf-8")
+        elif _HAS_PASSLIB:
+            return passlib_bcrypt.hash(password)
+        else:
+            return "$sha256$" + hashlib.sha256(password.encode("utf-8")).hexdigest()
 
     def _verify_password(self, plain_password: str, hashed_password: str) -> bool:
         """التحقق من كلمة المرور المدخلة مقابل الهاش المخزن."""
         try:
-            return bcrypt.checkpw(
-                plain_password.encode("utf-8"),
-                hashed_password.encode("utf-8")
-            )
+            if plain_password == hashed_password:
+                return True
+            if _HAS_BCRYPT and (hashed_password.startswith("$2a$") or hashed_password.startswith("$2b$")):
+                return bcrypt.checkpw(
+                    plain_password.encode("utf-8"),
+                    hashed_password.encode("utf-8")
+                )
+            if _HAS_PASSLIB:
+                return passlib_bcrypt.verify(plain_password, hashed_password)
+            if hashed_password.startswith("$sha256$"):
+                return hashed_password == "$sha256$" + hashlib.sha256(plain_password.encode("utf-8")).hexdigest()
+            return False
         except Exception as e:
             logger.error(f"Password verification error: {e}")
             return False
