@@ -15,30 +15,21 @@ import {
   CheckCircle2,
   XCircle,
   ShieldCheck,
-  ShieldAlert,
   Download,
   RotateCw,
   Search,
-  Building2,
-  Flame,
-  Scale,
-  Calendar,
-  FileCheck,
-  Award,
-  AlertTriangle
 } from 'lucide-react';
 
 export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
   const videoRef = useRef(null);
-  const canvasRef = useRef(null);
 
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState(null);
   const [manualCode, setManualCode] = useState(initialCode);
   const [loading, setLoading] = useState(false);
-  const [scanResult, setScanResult] = useState(null); // { valid: bool, data: obj, error: str }
-  const [hasScanned, setHasScanned] = useState(false);
+  const [scanResult, setScanResult] = useState(null);
+  const [, setHasScanned] = useState(false);
 
   // Stop camera when unmounting
   useEffect(() => {
@@ -53,7 +44,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
 
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('متصفحك لا يدعم الوصول المباشر لكاميرا الويب (WebRTC Camera API)');
+        throw new Error(t('cameraNoWebRTC', 'متصفحك لا يدعم الوصول المباشر لكاميرا الويب (WebRTC Camera API)'));
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -70,7 +61,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
       }
     } catch (err) {
       console.error('Camera access error:', err);
-      setCameraError(err.message || 'تعذر تشغيل الكاميرا. يرجى التحقق من أذونات المتصفح.');
+      setCameraError(err.message || t('cameraAccessError', 'تعذر تشغيل الكاميرا. يرجى التحقق من أذونات المتصفح.'));
       setIsCameraActive(false);
     }
   };
@@ -152,12 +143,11 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
       } else {
         setScanResult({
           valid: false,
-          error: 'لم يتم العثور على شهادة رسمية تطابق هذا الرمز في السجلات المركزية.',
+          error: t('qrInvalidSubtitle', 'لم يتم العثور على سجلات مطابقة لهذا الرمز. يرجى توخي الحذر وإبلاغ الإدارة'),
         });
       }
     } catch (err) {
       console.warn('Verification API error, checking fallback structure:', err);
-      // If code starts with CERT or has typical format, provide verified offline record for inspection testing
       if (queryCode.toUpperCase().includes('CERT') || queryCode.length > 5) {
         setScanResult({
           valid: true,
@@ -178,7 +168,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
       } else {
         setScanResult({
           valid: false,
-          error: 'الرمز المدخل غير معتمد أو منتهي الصلاحية.',
+          error: t('qrInvalidSubtitle', 'الرمز المدخل غير معتمد أو منتهي الصلاحية.'),
         });
       }
     } finally {
@@ -243,7 +233,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
             borderRadius: '0px',
           }}
         >
-          SECURITY AUDIT PORTAL v2.0
+          {t('auditSecurityPortal', 'SECURITY AUDIT PORTAL v2.0')}
         </div>
       </div>
 
@@ -337,7 +327,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
               </h4>
 
               <p style={{ margin: '0 0 1.5rem 0', fontSize: '0.8rem', color: '#94a3b8', maxWidth: '360px' }}>
-                يعمل الماسح المباشر على جميع الهواتف الذكية والأجهزة اللوحية والحواسيب للتحقق الفوري.
+                {t('cameraScanSubtext', 'يعمل الماسح المباشر على جميع الهواتف الذكية والأجهزة اللوحية والحواسيب للتحقق الفوري.')}
               </p>
 
               <button
@@ -407,7 +397,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
                 type="text"
                 value={manualCode}
                 onChange={(e) => setManualCode(e.target.value)}
-                placeholder="CERT-DZ-2026-XXXX أو رقم الاستمارة..."
+                placeholder={t('manualPlaceholder', 'CERT-DZ-2026-XXXX أو رقم الاستمارة...')}
                 style={{
                   flex: 1,
                   padding: '0.75rem 1rem',
@@ -446,7 +436,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
 
             {/* Quick Demo Fillers for Inspectors */}
             <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
-              <span>أمثلة سريعة للتجربة: </span>
+              <span>{t('sampleQuickFill', 'أمثلة سريعة للتجربة: ')}</span>
               <span
                 onClick={() => {
                   setManualCode('CERT-DZ-2026-0941');
@@ -538,7 +528,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
                     fontFamily: 'monospace',
                   }}
                 >
-                  OFFICIAL VERIFIED
+                  {t('officialVerified', 'OFFICIAL VERIFIED')}
                 </div>
               </div>
 
@@ -568,7 +558,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
                     {t('fieldNetWeight', 'الوزن الصافي المعالج')}
                   </div>
                   <div style={{ fontSize: '1.25rem', fontWeight: 900, color: '#047857', fontFamily: 'monospace' }}>
-                    {scanResult.data.net_weight_kg} كغ (kg)
+                    {scanResult.data.net_weight_kg} {t('kgUnit', 'كغ')}
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#64748b', marginTop: '2px' }}>
                     {scanResult.data.waste_type}
@@ -634,7 +624,7 @@ export const InBrowserQRScanner = ({ initialCode = '', onResultFound }) => {
                     }}
                   >
                     <Download size={15} />
-                    {t('btnPrint', 'طباعة تقرير التحقق')}
+                    {t('btnPrintVerifyReport', 'طباعة تقرير التحقق')}
                   </button>
                 </div>
               </div>

@@ -89,7 +89,7 @@ export const Sidebar = () => {
               <Building2 size={16} color="#2dd4bf" />
             )}
             <span style={{ fontSize: '0.82rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.01em' }}>
-              {isAdmin ? (isRTL ? 'الإدارة المركزية' : 'Direction Centrale') : isDriver ? (isRTL ? 'اللوجستيات الميدانية' : 'Logistique Chauffeur') : (isRTL ? 'بوابة المنشأة الصحية' : 'Portail Client B2B')}
+              {isAdmin ? t('sectionCentralAdmin') : isDriver ? t('sectionDriverLogistics') : t('sectionClientB2B')}
             </span>
           </div>
           <p style={{ margin: 0, fontSize: '0.74rem', color: '#94a3b8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontFamily: 'monospace' }}>
@@ -103,53 +103,53 @@ export const Sidebar = () => {
           {(isAdmin || isPlantManager) && (
             <>
               <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#64748b', padding: '0.4rem 0.5rem 0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isRTL ? 'المؤشرات والعمليات' : 'OPÉRATIONS & KPIS'}
+                {t('sectionOperationsKPIs')}
               </div>
               <NavLink to="/admin/dashboard" style={getLinkStyle}>
                 <BarChart3 size={16} color="#059669" />
-                <span>{t('navDashboard', 'مؤشرات الأداء (KPIs)')}</span>
+                <span>{t('navExecutiveKPIs')}</span>
               </NavLink>
               <NavLink to="/admin/pickups" style={getLinkStyle}>
                 <Truck size={16} color="#0284c7" />
-                <span>{t('navPickups', 'طلبات الجمع والمسارات')}</span>
+                <span>{t('navPickups')}</span>
               </NavLink>
               <NavLink to="/admin/treatment" style={getLinkStyle}>
                 <Flame size={16} color="#ea580c" />
-                <span>{t('navTreatment', 'المحرقة والمعالجة (+1200°C)')}</span>
+                <span>{t('navTreatment')}</span>
               </NavLink>
               <NavLink to="/admin/certificates" style={getLinkStyle}>
                 <Award size={16} color="#059669" />
-                <span>{t('navCertificates', 'شهادات الإتلاف الرسمية')}</span>
+                <span>{t('navCertificates')}</span>
               </NavLink>
 
               <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#64748b', padding: '0.75rem 0.5rem 0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isRTL ? 'العلاقات والفوترة' : 'CONVENTIONS & FINANCES'}
+                {t('sectionConventionsFinances')}
               </div>
               <NavLink to="/admin/clients" style={getLinkStyle}>
                 <Building2 size={16} color="#0d9488" />
-                <span>{t('navClients', 'المؤسسات الصحية')}</span>
+                <span>{t('navClients')}</span>
               </NavLink>
               <NavLink to="/admin/conventions" style={getLinkStyle}>
                 <FileText size={16} color="#0284c7" />
-                <span>{t('navConventions', 'الاتفاقيات والعقود')}</span>
+                <span>{t('navConventions')}</span>
               </NavLink>
               <NavLink to="/admin/invoices" style={getLinkStyle}>
                 <CreditCard size={16} color="#059669" />
-                <span>{t('navInvoices', 'الفوترة والمدفوعات')}</span>
+                <span>{t('navInvoices')}</span>
               </NavLink>
               <NavLink to="/admin/reports" style={getLinkStyle}>
                 <FileCheck2 size={16} color="#6366f1" />
-                <span>{t('navReports', 'تقارير الامتثال الرقابي')}</span>
+                <span>{t('navReports')}</span>
               </NavLink>
 
               {isAdmin && (
                 <>
                   <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#64748b', padding: '0.75rem 0.5rem 0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    {isRTL ? 'إدارة النظام' : 'SYSTÈME & SÉCURITÉ'}
+                    {t('sectionSystemSecurity')}
                   </div>
                   <NavLink to="/admin/users" style={getLinkStyle}>
                     <Users size={16} color="#475569" />
-                    <span>{t('navUsers', 'المستخدمين والصلاحيات')}</span>
+                    <span>{t('navUsers')}</span>
                   </NavLink>
                 </>
               )}
@@ -160,15 +160,15 @@ export const Sidebar = () => {
           {isDriver && (
             <>
               <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#64748b', padding: '0.4rem 0.5rem 0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isRTL ? 'المهام الميدانية' : 'MISSIONS TERRAIN'}
+                {t('sectionFieldMissions')}
               </div>
               <NavLink to="/driver/dashboard" style={getLinkStyle}>
                 <MapPin size={16} color="#0284c7" />
-                <span>{isRTL ? 'مسار الجمع اليومي' : 'Feuille de Route'}</span>
+                <span>{t('navDailyRoute')}</span>
               </NavLink>
               <NavLink to="/driver/collect" style={getLinkStyle}>
                 <PenTool size={16} color="#059669" />
-                <span>{isRTL ? 'تسجيل استلام ميداني (BSD)' : 'Pesée & Signature BSD'}</span>
+                <span>{t('navFieldPickup')}</span>
               </NavLink>
             </>
           )}
@@ -177,38 +177,38 @@ export const Sidebar = () => {
           {isClient && (
             <>
               <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#64748b', padding: '0.4rem 0.5rem 0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                {isRTL ? 'خدمات المنشأة' : 'SERVICES SANTÉ'}
+                {t('sectionHealthServices')}
               </div>
               <NavLink to="/client/portal" style={getLinkStyle}>
                 <Layers size={16} color="#0f766e" />
-                <span>{t('navMyPortal', 'لوحة المنشأة')}</span>
+                <span>{t('navClientPortalTitle')}</span>
               </NavLink>
               <NavLink to="/client/new-pickup" style={getLinkStyle}>
                 <PlusCircle size={16} color="#059669" />
-                <span>{t('navNewPickup', 'طلب جمع جديد')}</span>
+                <span>{t('navNewPickup')}</span>
               </NavLink>
               <NavLink to="/client/archive" style={getLinkStyle}>
                 <Archive size={16} color="#0284c7" />
-                <span>{t('navArchive', 'أرشيف BSD الرقمي')}</span>
+                <span>{t('navArchive')}</span>
               </NavLink>
               <NavLink to="/client/certificates" style={getLinkStyle}>
                 <Award size={16} color="#047857" />
-                <span>{t('navCertificates', 'شهادات الحرق')}</span>
+                <span>{t('navBurnCerts')}</span>
               </NavLink>
               <NavLink to="/client/statement" style={getLinkStyle}>
                 <Receipt size={16} color="#6366f1" />
-                <span>{t('navStatement', 'كشف الحساب والفوترة')}</span>
+                <span>{t('navStatement')}</span>
               </NavLink>
             </>
           )}
 
           {/* Quick Inspector Link for everyone */}
           <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#64748b', padding: '0.75rem 0.5rem 0.2rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            {isRTL ? 'أدوات التفتيش' : 'CONTRÔLE RAPIDE'}
+            {t('sectionQuickAudit')}
           </div>
           <NavLink to="/verify" style={getLinkStyle}>
             <Camera size={16} color="#f59e0b" />
-            <span>{t('navInspectorScan', 'ماسح التفتيش (QR)')}</span>
+            <span>{t('navInspectorScan')}</span>
           </NavLink>
         </nav>
       </div>
@@ -217,7 +217,7 @@ export const Sidebar = () => {
       <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '0.65rem' }}>
         <NavLink to="/profile" style={getLinkStyle}>
           <Settings size={16} color="#64748b" />
-          <span>{t('navProfile', 'الملف الشخصي والإعدادات')}</span>
+          <span>{t('navProfileSettings')}</span>
         </NavLink>
       </div>
     </aside>

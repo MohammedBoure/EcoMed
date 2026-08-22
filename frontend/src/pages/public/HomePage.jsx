@@ -6,6 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { publicService } from '../../services/publicService';
 import {
   ShieldCheck,
@@ -15,15 +16,14 @@ import {
   Calculator,
   FileText,
   Award,
-  CheckCircle2,
   MapPin,
   Thermometer,
   Filter,
-  ArrowLeft,
   Building2
 } from 'lucide-react';
 
 export const HomePage = () => {
+  const { t } = useLanguage();
   const [facilityInfo, setFacilityInfo] = useState(null);
 
   useEffect(() => {
@@ -46,11 +46,12 @@ export const HomePage = () => {
           background: 'linear-gradient(135deg, #0a2e26 0%, #0f3d33 60%, #134e42 100%)',
           color: '#ffffff',
           padding: '3.5rem 2.5rem',
-          borderRadius: '16px',
+          borderRadius: '0px',
           marginBottom: '2.5rem',
           boxShadow: '0 10px 25px -5px rgba(10, 46, 38, 0.35)',
           position: 'relative',
           overflow: 'hidden',
+          border: '1px solid #134e42',
         }}
       >
         {/* Subtle Decorative Pattern */}
@@ -76,7 +77,7 @@ export const HomePage = () => {
               backgroundColor: 'rgba(255, 255, 255, 0.1)',
               border: '1px solid rgba(255, 255, 255, 0.2)',
               padding: '0.35rem 1rem',
-              borderRadius: '20px',
+              borderRadius: '0px',
               fontSize: '0.84rem',
               fontWeight: 600,
               color: '#99f6e4',
@@ -84,26 +85,25 @@ export const HomePage = () => {
             }}
           >
             <ShieldCheck size={16} />
-            <span>معتمد رسمياً من وزارة البيئة والطاقات المتجددة • DEC-ENV-2024-18-0994</span>
+            <span>{t('ministryAccreditation')}</span>
           </div>
 
-          <h1 style={{ fontSize: '2.5rem', fontWeight: 800, margin: '0 0 1.25rem 0', lineHeight: 1.3, color: '#ffffff' }}>
-            المنظومة الوطنية لمعالجة وحرق النفايات الطبية والصيدلانية
+          <h1 style={{ fontSize: '2.3rem', fontWeight: 900, margin: '0 0 1.25rem 0', lineHeight: 1.3, color: '#ffffff' }}>
+            {t('homeHeroTitle')}
           </h1>
 
-          <p style={{ fontSize: '1.15rem', color: '#ccfbf1', lineHeight: 1.7, marginBottom: '2rem', maxWidth: '820px', marginInline: 'auto' }}>
-            حل تقني ولوجستي متكامل يضمن الامتثال البيئي الكامل لجميع المخابر، الصيدليات، والمستشفيات،
-            عبر تتبع رقمي فوري مشفر بشهادات إتلاف رسمية (QR Code) لحماية تراخيص المنشآت الصحية.
+          <p style={{ fontSize: '1.1rem', color: '#ccfbf1', lineHeight: 1.7, marginBottom: '2rem', maxWidth: '820px', marginInline: 'auto' }}>
+            {t('homeHeroSubtitle')}
           </p>
 
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
               to="/request-quote"
               className="btn btn-accent btn-lg"
-              style={{ boxShadow: '0 4px 12px rgba(13, 148, 136, 0.4)' }}
+              style={{ boxShadow: '0 4px 12px rgba(13, 148, 136, 0.4)', borderRadius: '0px' }}
             >
               <FileText size={18} />
-              <span>طلب تسعيرة رسمية (Devis en ligne)</span>
+              <span>{t('termDevis')}</span>
             </Link>
 
             <Link
@@ -113,10 +113,11 @@ export const HomePage = () => {
                 backgroundColor: 'rgba(255, 255, 255, 0.12)',
                 color: '#ffffff',
                 border: '1px solid rgba(255, 255, 255, 0.3)',
+                borderRadius: '0px',
               }}
             >
               <Calculator size={18} />
-              <span>حاسبة التكاليف التقديرية</span>
+              <span>{t('navCalculator')}</span>
             </Link>
           </div>
         </div>
@@ -124,13 +125,13 @@ export const HomePage = () => {
 
       {/* 3 Core Value Pillars */}
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-        <div className="card">
+        <div className="card" style={{ borderRadius: '0px' }}>
           <div className="card-body">
             <div
               style={{
                 width: '44px',
                 height: '44px',
-                borderRadius: '10px',
+                borderRadius: '0px',
                 backgroundColor: '#ecfdf5',
                 color: '#059669',
                 display: 'flex',
@@ -141,20 +142,22 @@ export const HomePage = () => {
             >
               <FileCheck2 size={22} />
             </div>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a' }}>الامتثال القانوني والرقابي</h3>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a', fontWeight: 800 }}>
+              {t('homePillar1Title')}
+            </h3>
             <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.6 }}>
-              استخراج شهادات الحرق المعتمدة واستمارات التتبع (BSD) بضغطة زر مع رمز QR مشفر للتحقق الفوري أمام مفتشيات الصحة والبيئة.
+              {t('homePillar1Desc')}
             </p>
           </div>
         </div>
 
-        <div className="card">
+        <div className="card" style={{ borderRadius: '0px' }}>
           <div className="card-body">
             <div
               style={{
                 width: '44px',
                 height: '44px',
-                borderRadius: '10px',
+                borderRadius: '0px',
                 backgroundColor: '#f0f9ff',
                 color: '#0284c7',
                 display: 'flex',
@@ -165,20 +168,22 @@ export const HomePage = () => {
             >
               <Truck size={22} />
             </div>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a' }}>لوجستيات النقل والوزن اللحظي</h3>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a', fontWeight: 800 }}>
+              {t('homePillar2Title')}
+            </h3>
             <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.6 }}>
-              شاحنات مخصصة ومعزولة لنقل النفايات الخطرة، تسجيل الوزن الموزون فورياً عند استلام الشحنة وتوثيقه بالتوقيع الإلكتروني لمسؤول المنشأة.
+              {t('homePillar2Desc')}
             </p>
           </div>
         </div>
 
-        <div className="card">
+        <div className="card" style={{ borderRadius: '0px' }}>
           <div className="card-body">
             <div
               style={{
                 width: '44px',
                 height: '44px',
-                borderRadius: '10px',
+                borderRadius: '0px',
                 backgroundColor: '#fff7ed',
                 color: '#ea580c',
                 display: 'flex',
@@ -189,9 +194,11 @@ export const HomePage = () => {
             >
               <Flame size={22} />
             </div>
-            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a' }}>معالجة حرارية متطورة (+1200°C)</h3>
+            <h3 style={{ fontSize: '1.2rem', marginBottom: '0.5rem', color: '#0f172a', fontWeight: 800 }}>
+              {t('homePillar3Title')}
+            </h3>
             <p style={{ color: '#475569', fontSize: '0.92rem', lineHeight: 1.6 }}>
-              محرقة مزدوجة الحجرات تخضع للرقابة الحرارية الدائمة وفلاتر خزفية لمعالجة الغازات والانبعاثات وفق أعلى المعايير الدولية والبيئية.
+              {t('homePillar3Desc')}
             </p>
           </div>
         </div>
@@ -199,61 +206,61 @@ export const HomePage = () => {
 
       {/* Technical Specifications */}
       {facilityInfo && (
-        <section className="card" style={{ marginBottom: '2.5rem' }}>
-          <div className="card-header">
+        <section className="card" style={{ marginBottom: '2.5rem', borderRadius: '0px' }}>
+          <div className="card-header" style={{ borderRadius: '0px' }}>
             <div className="card-header-title">
               <Award size={20} color="#0f766e" />
-              <span>المواصفات التقنية والاعتمادات الرسمية للمحرقة</span>
+              <span>{t('homeTechSpecsTitle')}</span>
             </div>
-            <span className="badge badge-success">
-              <span className="badge-dot"></span>
-              <span>مطابق لمعايير ISO 14001</span>
+            <span className="badge badge-success" style={{ borderRadius: '0px' }}>
+              <span className="badge-dot" style={{ borderRadius: '0px' }}></span>
+              <span>{t('isoCompliant')}</span>
             </span>
           </div>
 
           <div className="card-body">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem' }}>
-              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '0px', border: '1px solid #e2e8f0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
                   <ShieldCheck size={16} color="#059669" />
-                  <span>الاعتماد البيئي الحكومي:</span>
+                  <span>{t('homeOfficialAccreditation')}</span>
                 </div>
-                <strong style={{ color: '#0f766e', fontSize: '1rem' }}>{facilityInfo.official_accreditation}</strong>
+                <strong style={{ color: '#0f766e', fontSize: '1rem' }}>{facilityInfo.official_accreditation || 'DEC-ENV-2024-18-0994'}</strong>
               </div>
 
-              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '0px', border: '1px solid #e2e8f0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
                   <Building2 size={16} color="#0284c7" />
-                  <span>طراز المحرقة المعتمد:</span>
+                  <span>{t('homeIncineratorModel')}</span>
                 </div>
-                <strong style={{ color: '#0f172a', fontSize: '1rem' }}>{facilityInfo.incinerator_tech?.model}</strong>
+                <strong style={{ color: '#0f172a', fontSize: '1rem' }}>{facilityInfo.incinerator_tech?.model || 'EcoMed Dual-Chamber Pro 1200'}</strong>
               </div>
 
-              <div style={{ padding: '1rem', backgroundColor: '#fff7ed', borderRadius: '8px', border: '1px solid #fed7aa' }}>
+              <div style={{ padding: '1rem', backgroundColor: '#fff7ed', borderRadius: '0px', border: '1px solid #fed7aa' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#9a3412', fontSize: '0.85rem', marginBottom: '4px' }}>
                   <Thermometer size={16} color="#ea580c" />
-                  <span>حرارة الحجرة الثانوية:</span>
+                  <span>{t('homeSecondaryTemp')}</span>
                 </div>
                 <strong style={{ color: '#ea580c', fontSize: '1.1rem', fontFamily: 'var(--font-latin)' }}>
-                  {facilityInfo.incinerator_tech?.secondary_chamber_temp}
+                  {facilityInfo.incinerator_tech?.secondary_chamber_temp || '1200°C - 1250°C (Post-Combustion)'}
                 </strong>
               </div>
 
-              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+              <div style={{ padding: '1rem', backgroundColor: '#f8fafc', borderRadius: '0px', border: '1px solid #e2e8f0' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
                   <Filter size={16} color="#0f766e" />
-                  <span>فلاتر معالجة الانبعاثات:</span>
+                  <span>{t('homeSmokeFiltration')}</span>
                 </div>
-                <strong style={{ color: '#0f172a', fontSize: '1rem' }}>{facilityInfo.incinerator_tech?.smoke_filtration}</strong>
+                <strong style={{ color: '#0f172a', fontSize: '1rem' }}>{facilityInfo.incinerator_tech?.smoke_filtration || 'Filtres Céramiques & Neutralisation Chaux'}</strong>
               </div>
             </div>
 
-            <div style={{ marginTop: '1.5rem', background: '#f0fdfa', border: '1px solid #ccfbf1', padding: '1rem 1.25rem', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <div style={{ marginTop: '1.5rem', background: '#f0fdfa', border: '1px solid #ccfbf1', padding: '1rem 1.25rem', borderRadius: '0px', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
               <MapPin size={20} color="#0f766e" style={{ flexShrink: 0 }} />
               <div>
-                <strong style={{ color: '#0f766e', fontSize: '0.9rem' }}>نطاق التغطية والجمع الميداني:</strong>
+                <strong style={{ color: '#0f766e', fontSize: '0.9rem' }}>{t('homeCoverageArea')}</strong>
                 <p style={{ margin: '2px 0 0 0', color: '#134e42', fontSize: '0.88rem' }}>
-                  {facilityInfo.coverage_regions?.join(' • ')}
+                  {facilityInfo.coverage_regions?.join(' • ') || 'Jijel • Mila • Skikda • Constantine • Béjaïa'}
                 </p>
               </div>
             </div>
@@ -265,4 +272,3 @@ export const HomePage = () => {
 };
 
 export default HomePage;
-

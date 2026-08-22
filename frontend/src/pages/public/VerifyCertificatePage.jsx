@@ -5,19 +5,19 @@
  * تدمج ماسح الكاميرا المباشر (In-Browser QR Scanner) والمسار المرئي الخماسي (Traceability Stepper).
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import InBrowserQRScanner from '../../components/common/InBrowserQRScanner';
 import TraceabilityStepper from '../../components/common/TraceabilityStepper';
-import { ShieldCheck, Award, FileText, Camera, Search, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Camera, FileText } from 'lucide-react';
 
 export const VerifyCertificatePage = () => {
   const { t, isRTL } = useLanguage();
   const [searchParams] = useSearchParams();
   const tokenParam = searchParams.get('token') || searchParams.get('code') || '';
 
-  const [activeTab, setActiveTab] = useState('scanner'); // 'scanner' | 'stepper_demo'
+  const [activeTab, setActiveTab] = useState('scanner');
   const [verifiedRecord, setVerifiedRecord] = useState(null);
 
   // Mock sample pickup state for traceability demo
@@ -78,7 +78,7 @@ export const VerifyCertificatePage = () => {
             }}
           >
             <div style={{ fontSize: '0.68rem', color: '#2dd4bf', textTransform: 'uppercase', fontWeight: 700 }}>
-              {t('officialPermit', 'الاعتماد البيئي')}
+              {t('officialPermitShort', 'الاعتماد البيئي')}
             </div>
             <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'monospace' }}>
               DEC-ENV-2024-18-0994
@@ -87,7 +87,7 @@ export const VerifyCertificatePage = () => {
         </div>
 
         {/* Mode Navigation Tabs */}
-        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.5rem', borderTop: '1px solid #334155', paddingTop: '1rem' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.5rem', borderTop: '1px solid #334155', paddingTop: '1rem', flexWrap: 'wrap' }}>
           <button
             onClick={() => setActiveTab('scanner')}
             style={{
@@ -105,7 +105,7 @@ export const VerifyCertificatePage = () => {
             }}
           >
             <Camera size={16} />
-            <span>ماسح الكاميرا الفوري (Optical QR Scanner)</span>
+            <span>{t('verifyPageScannerTab')}</span>
           </button>
 
           <button
@@ -125,7 +125,7 @@ export const VerifyCertificatePage = () => {
             }}
           >
             <FileText size={16} />
-            <span>مسار التتبع الشامل للشحنة (5-Stage Traceability)</span>
+            <span>{t('verifyPageStepperTab')}</span>
           </button>
         </div>
       </div>

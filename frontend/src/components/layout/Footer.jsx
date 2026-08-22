@@ -10,7 +10,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { ShieldCheck, Award } from 'lucide-react';
 
 export const Footer = () => {
-  const { t, isRTL } = useLanguage();
+  const { t } = useLanguage();
 
   return (
     <footer
@@ -52,7 +52,7 @@ export const Footer = () => {
         </div>
 
         <div style={{ color: '#64748b', fontSize: '0.76rem', fontFamily: 'monospace' }}>
-          © {new Date().getFullYear()} EcoMed Algeria. {isRTL ? 'جميع الحقوق محفوظة' : 'Tous droits réservés.'}
+          © {new Date().getFullYear()} EcoMed Algeria. {t('allRightsReserved', 'جميع الحقوق محفوظة')}
         </div>
       </div>
     </footer>

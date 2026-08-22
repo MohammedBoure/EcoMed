@@ -1,24 +1,23 @@
 /**
  * frontend/src/pages/client/ClientStatementPage.jsx
  * -------------------------------------------------
- * كشف الحساب المالي التفصيلي للمنشأة الصحية، تتبع الفواتير والمدفوعات والرصيد المتبقي.
+ * كشف الحساب المالي الشامل للعميل (سجل الفواتير وسندات السداد ورصيد الديون).
  */
 
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { invoiceService } from '../../services/invoiceService';
 import { useAuth } from '../../context/AuthContext';
 import StatusBadge from '../../components/common/StatusBadge';
 import {
+  Receipt,
   CreditCard,
   Printer,
-  Receipt,
-  CheckCircle2,
-  RefreshCw,
-  FileText,
-  Building2
+  RefreshCw
 } from 'lucide-react';
 
 export const ClientStatementPage = () => {
+  const { t } = useLanguage();
   const { user } = useAuth();
   const [statement, setStatement] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -34,7 +33,7 @@ export const ClientStatementPage = () => {
       const data = await invoiceService.getClientStatement(clientId);
       setStatement(data);
     } catch (err) {
-      console.error('Failed to load client statement:', err);
+      console.error('Failed to load statement:', err);
     } finally {
       setLoading(false);
     }
@@ -44,84 +43,85 @@ export const ClientStatementPage = () => {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '0.75rem', color: '#64748b' }}>
         <RefreshCw size={20} className="spin" />
-        <span>جاري تحميل كشف الحساب المالي...</span>
+        <span>{t('statementLoading')}</span>
       </div>
     );
   }
 
+  const invoices = statement?.invoices || [];
+  const payments = statement?.payments || [];
+  const currentBalance = statement?.current_balance_dzd || 0;
+
   return (
-    <div>
+    <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
       {/* Header */}
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
-            <CreditCard className="title-icon" />
-            <span>كشف الحساب المالي والفوترة</span>
+            <Receipt className="title-icon" />
+            <span>{t('statementTitle')}</span>
           </h1>
           <p className="page-subtitle">
-            متابعة الفواتير الصادرة، عمليات السداد المسجلة، والرصيد المالي المستحق
+            {t('statementSubtitle')}
           </p>
         </div>
 
         <div className="page-actions">
-          <button onClick={() => window.print()} className="btn btn-secondary">
-            <Printer size={16} />
-            <span>طباعة كشف الحساب</span>
+          <button onClick={() => window.print()} className="btn btn-secondary btn-sm" style={{ borderRadius: '0px' }}>
+            <Printer size={14} />
+            <span>{t('btnPrintStatement')}</span>
           </button>
         </div>
       </div>
 
-      {/* Balance Summary Header Cards */}
+      {/* Financial Summary KPIs */}
       <div className="kpi-grid" style={{ marginBottom: '2rem' }}>
-        <div className="kpi-card">
+        <div className="kpi-card" style={{ borderRadius: '0px' }}>
           <div className="kpi-card-top">
-            <span className="kpi-label">الرصيد المالي المستحق الحالي</span>
-            <div className="kpi-icon-badge rose">
+            <span className="kpi-label">{t('statementBalanceCard')}</span>
+            <div className="kpi-icon-badge rose" style={{ borderRadius: '0px' }}>
               <CreditCard size={20} />
             </div>
           </div>
-          <div
-            className="kpi-value"
-            style={{ color: Number(statement?.current_balance || 0) > 0 ? '#e11d48' : '#059669' }}
-          >
-            {Number(statement?.current_balance || 0).toLocaleString()}
-            <span className="kpi-unit">دج</span>
+          <div className="kpi-value" style={{ color: currentBalance > 0 ? '#e11d48' : '#059669' }}>
+            {Number(currentBalance).toLocaleString()}
+            <span className="kpi-unit">{t('currencyDZD')}</span>
           </div>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card" style={{ borderRadius: '0px' }}>
           <div className="kpi-card-top">
-            <span className="kpi-label">إجمالي الفواتير الصادرة</span>
-            <div className="kpi-icon-badge emerald">
-              <FileText size={20} />
-            </div>
-          </div>
-          <div className="kpi-value">
-            {statement?.invoices?.length || 0}
-            <span className="kpi-unit">فاتورة</span>
-          </div>
-        </div>
-
-        <div className="kpi-card">
-          <div className="kpi-card-top">
-            <span className="kpi-label">عمليات السداد المعتمدة</span>
-            <div className="kpi-icon-badge sky">
+            <span className="kpi-label">{t('statementInvoicesCard')}</span>
+            <div className="kpi-icon-badge sky" style={{ borderRadius: '0px' }}>
               <Receipt size={20} />
             </div>
           </div>
-          <div className="kpi-value" style={{ color: '#0284c7' }}>
-            {statement?.payments?.length || 0}
-            <span className="kpi-unit">سند قبض</span>
+          <div className="kpi-value">
+            {invoices.length}
+            <span className="kpi-unit">{t('statementInvoicesUnit')}</span>
+          </div>
+        </div>
+
+        <div className="kpi-card" style={{ borderRadius: '0px' }}>
+          <div className="kpi-card-top">
+            <span className="kpi-label">{t('statementPaymentsCard')}</span>
+            <div className="kpi-icon-badge emerald" style={{ borderRadius: '0px' }}>
+              <CreditCard size={20} />
+            </div>
+          </div>
+          <div className="kpi-value">
+            {payments.length}
+            <span className="kpi-unit">{t('statementPaymentsUnit')}</span>
           </div>
         </div>
       </div>
 
       {/* Invoices List Card */}
-      <div className="card" style={{ marginBottom: '2rem' }}>
-        <div className="card-header">
+      <div className="card" style={{ marginBottom: '2rem', borderRadius: '0px' }}>
+        <div className="card-header" style={{ borderRadius: '0px' }}>
           <div className="card-header-title">
-            <FileText size={18} color="#0f766e" />
-            <span>الفواتير الدورية الصادرة</span>
+            <Receipt size={18} color="#0f766e" />
+            <span>{t('statementInvoicesList')}</span>
           </div>
         </div>
 
@@ -129,32 +129,32 @@ export const ClientStatementPage = () => {
           <table className="data-table">
             <thead>
               <tr>
-                <th>رقم الفاتورة</th>
-                <th>تاريخ الإصدار</th>
-                <th>تاريخ الاستحقاق</th>
-                <th>المبلغ الإجمالي (TTC)</th>
-                <th>المبلغ المسدد</th>
-                <th>المتبقي</th>
-                <th>الحالة</th>
+                <th>{t('thInvoiceNumber')}</th>
+                <th>{t('thIssueDate')}</th>
+                <th>{t('thDueDate')}</th>
+                <th>{t('thTotalTTC')}</th>
+                <th>{t('thPaidAmount')}</th>
+                <th>{t('thBalanceDue')}</th>
+                <th>{t('thInvoiceStatus')}</th>
               </tr>
             </thead>
             <tbody>
-              {statement?.invoices?.length > 0 ? (
-                statement.invoices.map((inv) => (
+              {invoices.length > 0 ? (
+                invoices.map((inv) => (
                   <tr key={inv.id}>
                     <td className="cell-primary" style={{ fontFamily: 'var(--font-latin)' }}>
                       {inv.invoice_number}
                     </td>
                     <td style={{ fontFamily: 'var(--font-latin)' }}>{inv.issue_date}</td>
                     <td style={{ fontFamily: 'var(--font-latin)' }}>{inv.due_date}</td>
-                    <td style={{ fontWeight: 700, fontFamily: 'var(--font-latin)' }}>
-                      {Number(inv.total_ttc).toLocaleString()} دج
+                    <td style={{ fontWeight: 800, fontFamily: 'var(--font-latin)' }}>
+                      {Number(inv.total_amount_dzd).toLocaleString()} {t('currencyDZD')}
                     </td>
                     <td style={{ color: '#059669', fontWeight: 600, fontFamily: 'var(--font-latin)' }}>
-                      {Number(inv.paid_amount).toLocaleString()} دج
+                      {Number(inv.paid_amount_dzd).toLocaleString()} {t('currencyDZD')}
                     </td>
-                    <td style={{ color: Number(inv.balance_due) > 0 ? '#e11d48' : '#64748b', fontWeight: 700, fontFamily: 'var(--font-latin)' }}>
-                      {Number(inv.balance_due).toLocaleString()} دج
+                    <td style={{ color: '#e11d48', fontWeight: 700, fontFamily: 'var(--font-latin)' }}>
+                      {(Number(inv.total_amount_dzd) - Number(inv.paid_amount_dzd)).toLocaleString()} {t('currencyDZD')}
                     </td>
                     <td>
                       <StatusBadge status={inv.status} />
@@ -164,7 +164,7 @@ export const ClientStatementPage = () => {
               ) : (
                 <tr>
                   <td colSpan="7" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
-                    لا توجد فواتير مسجلة
+                    {t('statementNoInvoices')}
                   </td>
                 </tr>
               )}
@@ -174,11 +174,11 @@ export const ClientStatementPage = () => {
       </div>
 
       {/* Payments History Card */}
-      <div className="card">
-        <div className="card-header">
+      <div className="card" style={{ borderRadius: '0px' }}>
+        <div className="card-header" style={{ borderRadius: '0px' }}>
           <div className="card-header-title">
-            <Receipt size={18} color="#0f766e" />
-            <span>سجل المدفوعات والتحويلات البنكية المعتمدة</span>
+            <CreditCard size={18} color="#0f766e" />
+            <span>{t('statementPaymentsList')}</span>
           </div>
         </div>
 
@@ -186,32 +186,32 @@ export const ClientStatementPage = () => {
           <table className="data-table">
             <thead>
               <tr>
-                <th>رقم سند القبض</th>
-                <th>تاريخ السداد</th>
-                <th>طريقة الدفع</th>
-                <th>رقم المرجع / الشيك</th>
-                <th>المبلغ المسدد</th>
+                <th>{t('thReceiptNumber')}</th>
+                <th>{t('thPaymentDate')}</th>
+                <th>{t('thPaymentMethod')}</th>
+                <th>{t('thReferenceNum')}</th>
+                <th>{t('thPaymentAmount')}</th>
               </tr>
             </thead>
             <tbody>
-              {statement?.payments?.length > 0 ? (
-                statement.payments.map((p) => (
+              {payments.length > 0 ? (
+                payments.map((p) => (
                   <tr key={p.id}>
                     <td className="cell-primary" style={{ fontFamily: 'var(--font-latin)' }}>
-                      {p.payment_number}
+                      {p.receipt_number || `REC-2026-${p.id}`}
                     </td>
                     <td style={{ fontFamily: 'var(--font-latin)' }}>{p.payment_date}</td>
                     <td>{p.payment_method}</td>
-                    <td style={{ fontFamily: 'var(--font-latin)' }}>{p.transaction_reference || '-'}</td>
+                    <td style={{ fontFamily: 'var(--font-latin)', color: '#64748b' }}>{p.reference_number || '---'}</td>
                     <td style={{ fontWeight: 800, color: '#059669', fontFamily: 'var(--font-latin)' }}>
-                      +{Number(p.amount).toLocaleString()} دج
+                      {Number(p.amount_dzd).toLocaleString()} {t('currencyDZD')}
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
                   <td colSpan="5" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
-                    لا توجد عمليات سداد مسجلة
+                    {t('statementNoPayments')}
                   </td>
                 </tr>
               )}

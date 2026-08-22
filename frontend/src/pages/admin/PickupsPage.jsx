@@ -1,52 +1,45 @@
 /**
  * frontend/src/pages/admin/PickupsPage.jsx
  * ----------------------------------------
- * إدارة طلبات الجمع، جدولة المواعيد، وتوجيه الشاحنات والسائقين الميدانيين.
+ * إدارة وجدولة طلبات جمع النفايات وتوجيه الشاحنات المخصصة للسائقين الميدانيين.
  */
 
 import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { pickupService } from '../../services/pickupService';
-import { userService } from '../../services/userService';
-import Modal from '../../components/common/Modal';
 import StatusBadge from '../../components/common/StatusBadge';
+import Modal from '../../components/common/Modal';
 import {
   Truck,
-  Filter,
-  Calendar,
-  Building2,
-  User,
-  Save,
+  Send,
   RefreshCw,
-  FileText,
-  CheckCircle2,
-  MapPin,
-  Scale
+  Clock
 } from 'lucide-react';
 
 export const PickupsPage = () => {
+  const { t } = useLanguage();
   const [pickups, setPickups] = useState([]);
-  const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('');
-  const [selectedPickup, setSelectedPickup] = useState(null);
-  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState('');
 
-  const [assignData, setAssignData] = useState({
-    driver_id: '',
+  // Assign Driver Modal State
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [selectedPickup, setSelectedPickup] = useState(null);
+  const [assignForm, setAssignForm] = useState({
+    driver_id: '1',
     vehicle_id: '1',
     scheduled_date: new Date().toISOString().split('T')[0],
   });
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     loadPickups();
-    loadDrivers();
-  }, [statusFilter]);
+  }, [selectedStatusFilter]);
 
   const loadPickups = async () => {
     setLoading(true);
     try {
-      const params = statusFilter ? { status: statusFilter } : {};
-      const data = await pickupService.getPickups(params);
+      const data = await pickupService.getAllPickups(selectedStatusFilter || undefined);
       setPickups(data);
     } catch (err) {
       console.error('Failed to load pickups:', err);
@@ -55,38 +48,32 @@ export const PickupsPage = () => {
     }
   };
 
-  const loadDrivers = async () => {
-    try {
-      const users = await userService.getUsers({ role: 'Driver' });
-      setDrivers(users);
-      if (users.length > 0) {
-        setAssignData((prev) => ({ ...prev, driver_id: users[0].id }));
-      }
-    } catch (err) {
-      console.error('Failed to load drivers:', err);
-    }
-  };
-
   const handleOpenAssign = (pickup) => {
     setSelectedPickup(pickup);
+    setAssignForm({
+      driver_id: pickup.driver_id || '1',
+      vehicle_id: pickup.vehicle_id || '1',
+      scheduled_date: pickup.scheduled_date || new Date().toISOString().split('T')[0],
+    });
     setIsAssignModalOpen(true);
   };
 
-  const handleAssignSubmit = async (e) => {
+  const handleSaveAssign = async (e) => {
     e.preventDefault();
-    if (!selectedPickup) return;
-
+    setSaving(true);
     try {
       await pickupService.assignDriver(
         selectedPickup.id,
-        Number(assignData.driver_id),
-        Number(assignData.vehicle_id),
-        assignData.scheduled_date
+        Number(assignForm.driver_id),
+        Number(assignForm.vehicle_id),
+        assignForm.scheduled_date
       );
       setIsAssignModalOpen(false);
       loadPickups();
     } catch (err) {
-      alert(err.response?.data?.detail || 'فشل إسناد السائق والشاحنة');
+      alert(err.response?.data?.detail || t('assignFailAlert'));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -97,103 +84,140 @@ export const PickupsPage = () => {
         <div className="page-title-group">
           <h1 className="page-title">
             <Truck className="title-icon" />
-            <span>طلبات الجمع واللوجستيات الميدانية</span>
+            <span>{t('pickupsTitle')}</span>
           </h1>
           <p className="page-subtitle">
-            جدولة المواعيد، تتبع الشحنات، وتوجيه شاحنات الجمع المخصصة للعيادات والمخابر
+            {t('pickupsSubtitle')}
           </p>
         </div>
 
         <div className="page-actions">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Filter size={16} color="#64748b" />
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="form-select"
-              style={{ width: 'auto', minWidth: '180px' }}
-            >
-              <option value="">جميع الحالات</option>
-              <option value="REQUESTED">طلب جديد (بانتظار الإسناد)</option>
-              <option value="TRUCK_DISPATCHED">الشاحنة في المسار</option>
-              <option value="COLLECTED">تم الاستلام الميداني (BSD)</option>
-              <option value="RECEIVED_AT_FACILITY">وصلت لمركز المعالجة</option>
-              <option value="TREATED_INCINERATED">تمت المعالجة والحرق (+1200°C)</option>
-            </select>
-          </div>
+          <button onClick={loadPickups} className="btn btn-secondary btn-sm" style={{ borderRadius: '0px' }}>
+            <RefreshCw size={14} />
+            <span>{t('btnRefreshArchive')}</span>
+          </button>
         </div>
       </div>
 
+      {/* Filter Tabs */}
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.25rem', flexWrap: 'wrap' }}>
+        <button
+          onClick={() => setSelectedStatusFilter('')}
+          className={`btn btn-sm ${selectedStatusFilter === '' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ borderRadius: '0px' }}
+        >
+          {t('pickupsFilterAll')}
+        </button>
+        <button
+          onClick={() => setSelectedStatusFilter('REQUESTED')}
+          className={`btn btn-sm ${selectedStatusFilter === 'REQUESTED' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ borderRadius: '0px' }}
+        >
+          {t('pickupsFilterRequested')}
+        </button>
+        <button
+          onClick={() => setSelectedStatusFilter('TRUCK_DISPATCHED')}
+          className={`btn btn-sm ${selectedStatusFilter === 'TRUCK_DISPATCHED' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ borderRadius: '0px' }}
+        >
+          {t('pickupsFilterDispatched')}
+        </button>
+        <button
+          onClick={() => setSelectedStatusFilter('COLLECTED')}
+          className={`btn btn-sm ${selectedStatusFilter === 'COLLECTED' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ borderRadius: '0px' }}
+        >
+          {t('pickupsFilterCollected')}
+        </button>
+        <button
+          onClick={() => setSelectedStatusFilter('RECEIVED_AT_FACILITY')}
+          className={`btn btn-sm ${selectedStatusFilter === 'RECEIVED_AT_FACILITY' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ borderRadius: '0px' }}
+        >
+          {t('pickupsFilterReceived')}
+        </button>
+        <button
+          onClick={() => setSelectedStatusFilter('TREATED_INCINERATED')}
+          className={`btn btn-sm ${selectedStatusFilter === 'TREATED_INCINERATED' ? 'btn-primary' : 'btn-secondary'}`}
+          style={{ borderRadius: '0px' }}
+        >
+          {t('pickupsFilterTreated')}
+        </button>
+      </div>
+
       {/* Pickups Table Card */}
-      <div className="card">
+      <div className="card" style={{ borderRadius: '0px' }}>
         <div style={{ padding: 0 }}>
           <table className="data-table">
             <thead>
               <tr>
-                <th>رقم الطلب</th>
-                <th>المنشأة الصحية</th>
-                <th>المدينة</th>
-                <th>الوزن والحاويات</th>
-                <th>الموعد المحدد</th>
-                <th>السائق والشاحنة</th>
-                <th>الحالة</th>
-                <th>إجراءات</th>
+                <th>{t('thRequestNumber')}</th>
+                <th>{t('fieldFacilityName')}</th>
+                <th>{t('thScheduledDate')}</th>
+                <th>{t('thWeightContainers')}</th>
+                <th>{t('thDriverTruck')}</th>
+                <th>{t('thStatus')}</th>
+                <th>{t('thActions')}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '2.5rem', color: '#64748b' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
                       <RefreshCw size={18} className="spin" />
-                      <span>جاري تحميل طلبات الجمع الميداني...</span>
+                      <span>{t('pickupsLoading')}</span>
                     </div>
                   </td>
                 </tr>
               ) : pickups.length > 0 ? (
                 pickups.map((p) => (
                   <tr key={p.id}>
-                    <td className="cell-code">{p.request_number}</td>
-                    <td className="cell-primary">{p.facility_name}</td>
-                    <td>{p.client_city}</td>
-                    <td>
-                      {p.actual_weight_kg ? (
-                        <strong style={{ color: '#059669', fontFamily: 'var(--font-latin)' }}>
-                          {p.actual_weight_kg} KG (فعلي)
-                        </strong>
-                      ) : (
-                        <span style={{ color: '#64748b', fontSize: '0.85rem' }}>
-                          {p.estimated_weight_kg} KG (تقديري - {p.estimated_containers_count} حاوية)
-                        </span>
-                      )}
+                    <td className="cell-primary" style={{ fontFamily: 'var(--font-latin)' }}>
+                      {p.request_code || `#${p.id}`}
                     </td>
-                    <td style={{ fontFamily: 'var(--font-latin)' }}>{p.scheduled_date || 'غير محدد'}</td>
+                    <td>
+                      <strong>{p.facility_name}</strong>
+                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>{p.city}</div>
+                    </td>
+                    <td style={{ fontFamily: 'var(--font-latin)' }}>{p.scheduled_date || p.preferred_pickup_date}</td>
+                    <td>
+                      <div style={{ fontWeight: 700, color: p.actual_weight_kg ? '#059669' : '#0f172a', fontFamily: 'var(--font-latin)' }}>
+                        {p.actual_weight_kg ? `${p.actual_weight_kg} KG (${t('pickupsActualKg')})` : `${p.estimated_weight_kg} KG (${t('pickupsEstKg')})`}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                        {p.estimated_containers_count} {t('driverContainersUnit')} ({p.packaging_type})
+                      </div>
+                    </td>
                     <td>
                       {p.driver_name ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                          <Truck size={14} color="#0284c7" />
-                          <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{p.driver_name}</span>
-                          <span style={{ color: '#64748b', fontSize: '0.75rem' }}>({p.vehicle_plate})</span>
+                        <div style={{ fontSize: '0.85rem' }}>
+                          <strong>{p.driver_name}</strong>
+                          <div style={{ fontSize: '0.75rem', color: '#64748b', fontFamily: 'var(--font-latin)' }}>
+                            {p.vehicle_plate}
+                          </div>
                         </div>
                       ) : (
-                        <span style={{ color: '#dc2626', fontSize: '0.82rem', fontWeight: 600 }}>لم تُسند بعد</span>
+                        <span style={{ color: '#94a3b8', fontSize: '0.82rem' }}>{t('pickupsNotAssigned')}</span>
                       )}
                     </td>
                     <td>
                       <StatusBadge status={p.status} />
                     </td>
                     <td>
-                      {p.status === 'REQUESTED' || p.status === 'SCHEDULED' ? (
+                      {p.status === 'REQUESTED' || p.status === 'PENDING' ? (
                         <button
                           onClick={() => handleOpenAssign(p)}
                           className="btn btn-primary btn-sm"
+                          style={{ borderRadius: '0px' }}
                         >
                           <Truck size={13} />
-                          <span>توجيه الشاحنة</span>
+                          <span>{t('btnDispatchTruck')}</span>
                         </button>
                       ) : (
-                        <span style={{ fontSize: '0.82rem', color: '#64748b', fontFamily: 'var(--font-latin)' }}>
-                          {p.bsd_number ? `BSD: ${p.bsd_number}` : 'قيد المتابعة'}
+                        <span style={{ fontSize: '0.8rem', color: '#64748b', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Clock size={13} />
+                          <span>{t('pickupsInFollowup')}</span>
                         </span>
                       )}
                     </td>
@@ -201,8 +225,8 @@ export const PickupsPage = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
-                    لا توجد طلبات جمع مطابقة لمعايير التصفية
+                  <td colSpan="7" style={{ textAlign: 'center', padding: '2.5rem', color: '#94a3b8' }}>
+                    {t('pickupsNoMatches')}
                   </td>
                 </tr>
               )}
@@ -211,79 +235,69 @@ export const PickupsPage = () => {
         </div>
       </div>
 
-      {/* Assign Driver Modal */}
+      {/* Assign Driver & Truck Modal */}
       <Modal
         isOpen={isAssignModalOpen}
         onClose={() => setIsAssignModalOpen(false)}
-        title={`إسناد شاحنة وسائق للطلب: ${selectedPickup?.request_number}`}
-        maxWidth="540px"
+        title={`${t('assignModalTitle')}${selectedPickup?.facility_name}`}
+        maxWidth="560px"
       >
-        <form onSubmit={handleAssignSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div style={{ background: '#f8fafc', padding: '0.85rem 1rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-              <span style={{ color: '#64748b', fontSize: '0.85rem' }}>المنشأة الصحية:</span>
-              <strong style={{ color: '#0f766e' }}>{selectedPickup?.facility_name}</strong>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ color: '#64748b', fontSize: '0.85rem' }}>المدينة / الموقع:</span>
-              <span>{selectedPickup?.client_city}</span>
-            </div>
-          </div>
-
+        <form onSubmit={handleSaveAssign} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           <div className="form-group">
-            <label className="form-label required">السائق الميداني المسؤول</label>
+            <label className="form-label required">{t('assignModalDriver')}</label>
             <select
-              value={assignData.driver_id}
-              onChange={(e) => setAssignData({ ...assignData, driver_id: e.target.value })}
+              value={assignForm.driver_id}
+              onChange={(e) => setAssignForm({ ...assignForm, driver_id: e.target.value })}
               className="form-select"
-              required
+              style={{ borderRadius: '0px' }}
             >
-              {drivers.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.full_name} ({d.phone})
-                </option>
-              ))}
+              <option value="1">أحمد بن محمد (Ahmed Ben Mohamed) - Chauffeur Principal</option>
+              <option value="2">كمال بوعبد الله (Kamel Bouabdallah) - Chauffeur Adjoint</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label className="form-label required">شاحنة الجمع المخصصة (معزولة ومرخصة)</label>
+            <label className="form-label required">{t('assignModalTruck')}</label>
             <select
-              value={assignData.vehicle_id}
-              onChange={(e) => setAssignData({ ...assignData, vehicle_id: e.target.value })}
+              value={assignForm.vehicle_id}
+              onChange={(e) => setAssignForm({ ...assignForm, vehicle_id: e.target.value })}
               className="form-select"
+              style={{ borderRadius: '0px' }}
             >
-              <option value="1">Renault Master Isotherme (01452-124-18) - معزولة</option>
-              <option value="2">Iveco Daily Benne Fermée (03891-122-18) - مغلقة</option>
-              <option value="3">Hyundai H350 Fourgon Spécial (02119-125-18) - مطابقة</option>
+              <option value="1">Iveco Daily Isotherme (01234-118-18) - Agréé ADR</option>
+              <option value="2">Renault Master DASRI (05678-118-18) - Agréé ADR</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label className="form-label required">تاريخ الجمع الميداني المحدد</label>
+            <label className="form-label required">{t('assignModalDate')}</label>
             <input
               type="date"
               required
-              value={assignData.scheduled_date}
-              onChange={(e) => setAssignData({ ...assignData, scheduled_date: e.target.value })}
+              value={assignForm.scheduled_date}
+              onChange={(e) => setAssignForm({ ...assignForm, scheduled_date: e.target.value })}
               className="form-input"
+              style={{ borderRadius: '0px' }}
             />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.75rem', marginTop: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '0.5rem' }}>
             <button
               type="button"
               onClick={() => setIsAssignModalOpen(false)}
               className="btn btn-secondary"
+              style={{ borderRadius: '0px' }}
             >
-              إلغاء
+              {t('btnCancel')}
             </button>
             <button
               type="submit"
+              disabled={saving}
               className="btn btn-primary"
+              style={{ borderRadius: '0px' }}
             >
-              <Truck size={16} />
-              <span>تأكيد الإسناد وإرسال المهمة</span>
+              <Send size={16} />
+              <span>{saving ? t('profileSaving') : t('assignModalSubmit')}</span>
             </button>
           </div>
         </form>

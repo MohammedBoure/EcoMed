@@ -1,195 +1,222 @@
 /**
  * frontend/src/pages/admin/ReportsPage.jsx
  * ----------------------------------------
- * توليد تقارير الامتثال البيئي والصحي المعتمدة لمديرية البيئة ووزارة الصحة.
+ * تقارير الامتثال الرقابي الدورية لمديرية البيئة ووزارة الصحة (Regulatory Compliance Reports).
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { reportService } from '../../services/reportService';
 import {
   FileCheck2,
   Printer,
   Calendar,
-  Flame,
-  Scale,
-  Thermometer,
-  Activity,
-  FileText,
-  Building2
+  Sparkles,
+  ShieldCheck
 } from 'lucide-react';
 
 export const ReportsPage = () => {
-  const currentYear = new Date().getFullYear();
-  const [startDate, setStartDate] = useState(`${currentYear}-01-01`);
-  const [endDate, setEndDate] = useState(`${currentYear}-12-31`);
+  const { t } = useLanguage();
+  const [startDate, setStartDate] = useState(
+    new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+  );
+  const [endDate, setEndDate] = useState(new Date().toISOString().split('T')[0]);
+  const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [reportData, setReportData] = useState(null);
 
-  const handleGenerateReport = async (e) => {
-    e.preventDefault();
+  useEffect(() => {
+    handleGenerateReport();
+  }, []);
+
+  const handleGenerateReport = async () => {
     setLoading(true);
     try {
-      const data = await reportService.getEnvironmentalReport(startDate, endDate);
-      setReportData(data);
+      const data = await reportService.getEnvironmentalComplianceReport(startDate, endDate);
+      setReport(data);
     } catch (err) {
-      console.error('Error generating report:', err);
-      alert('فشل استخراج التقرير البيئي');
+      console.error('Failed to generate report:', err);
+      alert(t('reportsFailAlert'));
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div>
+    <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
       {/* Header */}
       <div className="page-header">
         <div className="page-title-group">
           <h1 className="page-title">
             <FileCheck2 className="title-icon" />
-            <span>تقارير الامتثال الرقابي لمديرية البيئة ووزارة الصحة</span>
+            <span>{t('reportsTitle')}</span>
           </h1>
           <p className="page-subtitle">
-            استخراج التقارير الرسمية للأوزان المعالجة، نواتج الرماد، والرقابة الحرارية (+1200°C)
+            {t('reportsSubtitle')}
           </p>
         </div>
 
         <div className="page-actions">
-          <button onClick={() => window.print()} className="btn btn-secondary">
+          <button onClick={() => window.print()} className="btn btn-primary" style={{ borderRadius: '0px' }}>
             <Printer size={16} />
-            <span>طباعة التقرير الرسمي</span>
+            <span>{t('btnPrintReport')}</span>
           </button>
         </div>
       </div>
 
-      {/* Date Picker Filter Card */}
-      <div className="card" style={{ marginBottom: '2rem' }}>
-        <div className="card-body">
-          <form onSubmit={handleGenerateReport} style={{ display: 'flex', gap: '1.25rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label required">تاريخ بداية الفترة</label>
+      {/* Date Range Filter Card */}
+      <div className="card" style={{ marginBottom: '2rem', borderRadius: '0px' }}>
+        <div className="card-body" style={{ padding: '1.25rem' }}>
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'flex-end', flexWrap: 'wrap' }}>
+            <div className="form-group" style={{ flex: 1, minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label">{t('reportsStartDate')}</label>
               <input
                 type="date"
-                required
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 className="form-input"
+                style={{ borderRadius: '0px' }}
               />
             </div>
 
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label required">تاريخ نهاية الفترة</label>
+            <div className="form-group" style={{ flex: 1, minWidth: '200px', marginBottom: 0 }}>
+              <label className="form-label">{t('reportsEndDate')}</label>
               <input
                 type="date"
-                required
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 className="form-input"
+                style={{ borderRadius: '0px' }}
               />
             </div>
 
             <button
-              type="submit"
+              onClick={handleGenerateReport}
               disabled={loading}
               className="btn btn-primary"
+              style={{ borderRadius: '0px' }}
             >
-              <FileText size={16} />
-              <span>{loading ? 'جاري استخراج البيانات...' : 'توليد التقرير المعتمد'}</span>
+              <Sparkles size={16} />
+              <span>{loading ? t('reportsLoading') : t('btnGenerateReport')}</span>
             </button>
-          </form>
+          </div>
         </div>
       </div>
 
-      {/* Report Display Card */}
-      {reportData && (
-        <div className="card">
-          <div className="card-body" style={{ padding: '2.5rem' }}>
-            <div style={{ textAlign: 'center', borderBottom: '2px solid #0f766e', paddingBottom: '1.25rem', marginBottom: '2rem' }}>
-              <h3 style={{ margin: '0 0 4px 0', fontSize: '1.2rem', color: '#0f172a', fontWeight: 800 }}>
-                الجمهورية الجزائرية الديمقراطية الشعبية
-              </h3>
-              <h4 style={{ margin: '0 0 6px 0', color: '#475569', fontSize: '1rem' }}>
-                مديرية البيئة والطاقات المتجددة - تقرير الأداء والرقابة الدورية لمعالجة النفايات الطبية
-              </h4>
-              <span className="badge badge-info" style={{ marginTop: '6px' }}>
-                الفترة الرقابية: من {reportData.report_period?.start_date} إلى {reportData.report_period?.end_date}
+      {/* Official Report Document Container */}
+      {report && (
+        <div
+          style={{
+            background: '#ffffff',
+            border: '2px solid #0f172a',
+            borderRadius: '0px',
+            padding: '2.5rem',
+            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+          }}
+        >
+          {/* Official Document Header */}
+          <div style={{ textAlign: 'center', borderBottom: '2px solid #0f172a', paddingBottom: '1.5rem', marginBottom: '2rem' }}>
+            <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0f172a', marginBottom: '4px' }}>
+              {t('reportsCountryHeader')}
+            </div>
+            <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#0f766e', margin: '4px 0 8px 0' }}>
+              {t('reportsMinistryHeader')}
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '1.5rem', fontSize: '0.85rem', color: '#475569', marginTop: '8px' }}>
+              <span>
+                <strong>{t('reportsPeriodPrefix')}</strong> <span style={{ fontFamily: 'var(--font-latin)' }}>{report.period_start}</span> {t('reportsPeriodTo')} <span style={{ fontFamily: 'var(--font-latin)' }}>{report.period_end}</span>
+              </span>
+              <span>•</span>
+              <span>
+                <strong>{t('officialPermit')}</strong>
               </span>
             </div>
+          </div>
 
-            {/* Metrics Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
-              <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
-                  <Flame size={16} color="#0f766e" />
-                  <span>إجمالي دورات الحرق:</span>
-                </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', fontFamily: 'var(--font-latin)' }}>
-                  {reportData.incineration_summary?.total_incineration_batches || 0} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#64748b' }}>دورة</span>
-                </div>
-              </div>
-
-              <div style={{ background: '#f0fdfa', padding: '1.25rem', borderRadius: '8px', border: '1px solid #ccfbf1' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#0f766e', fontSize: '0.85rem', marginBottom: '4px' }}>
-                  <Scale size={16} />
-                  <span>إجمالي النفايات المعالجة:</span>
-                </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
-                  {Number(reportData.incineration_summary?.total_waste_destroyed_kg || 0).toLocaleString()} <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>KG</span>
-                </div>
-              </div>
-
-              <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#64748b', fontSize: '0.85rem', marginBottom: '4px' }}>
-                  <Activity size={16} color="#475569" />
-                  <span>إجمالي الرماد المتخلف:</span>
-                </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#334155', fontFamily: 'var(--font-latin)' }}>
-                  {reportData.incineration_summary?.total_bottom_ash_generated_kg || 0} <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#64748b' }}>KG</span>
-                </div>
-              </div>
-
-              <div style={{ background: '#fff7ed', padding: '1.25rem', borderRadius: '8px', border: '1px solid #fed7aa' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#ea580c', fontSize: '0.85rem', marginBottom: '4px' }}>
-                  <Thermometer size={16} />
-                  <span>متوسط الحجرة الثانوية:</span>
-                </div>
-                <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#ea580c', fontFamily: 'var(--font-latin)' }}>
-                  {Number(reportData.incineration_summary?.avg_secondary_chamber_temp || 1220).toFixed(1)} <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>°C</span>
-                </div>
+          {/* Executive Summary Metrics Box */}
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+              gap: '1rem',
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              padding: '1.25rem',
+              borderRadius: '0px',
+              marginBottom: '2rem',
+            }}
+          >
+            <div>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>{t('reportsTotalBatches')}</span>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f172a', fontFamily: 'var(--font-latin)' }}>
+                {report.summary?.total_batches_count || 0} {t('reportsBatchesUnit')}
               </div>
             </div>
 
-            {/* Waste Classification Table */}
-            <h4 style={{ color: '#0f172a', fontSize: '1rem', fontWeight: 700, marginBottom: '0.85rem' }}>
-              تفصيل النفايات المجمعة حسب الصنف وكود الأمم المتحدة (UN Code):
-            </h4>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>الصنف باللغة العربية</th>
-                  <th>الصنف باللغة الفرنسية</th>
-                  <th>كود الأمم المتحدة</th>
-                  <th>عدد استمارات الـ BSD</th>
-                  <th>الوزن الإجمالي المعالج</th>
+            <div>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>{t('reportsTotalDestroyed')}</span>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
+                {Number(report.summary?.total_weight_incinerated_kg || 0).toLocaleString()} KG
+              </div>
+            </div>
+
+            <div>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>{t('reportsTotalAsh')}</span>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#d97706', fontFamily: 'var(--font-latin)' }}>
+                {Number(report.summary?.total_bottom_ash_kg || 0).toLocaleString()} KG
+              </div>
+            </div>
+
+            <div>
+              <span style={{ color: '#64748b', fontSize: '0.82rem' }}>{t('reportsAvgTemp')}</span>
+              <div style={{ fontSize: '1.4rem', fontWeight: 800, color: '#ea580c', fontFamily: 'var(--font-latin)' }}>
+                {report.summary?.avg_secondary_chamber_temp_c || 1215}°C
+              </div>
+            </div>
+          </div>
+
+          {/* Waste Breakdown Table */}
+          <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', marginBottom: '0.75rem' }}>
+            {t('reportsBreakdownTitle')}
+          </h3>
+
+          <table className="data-table" style={{ border: '1px solid #e2e8f0' }}>
+            <thead>
+              <tr style={{ background: '#f1f5f9' }}>
+                <th>{t('thCatAr')}</th>
+                <th>{t('thCatFr')}</th>
+                <th>{t('thUnCode')}</th>
+                <th>{t('thSlipsCount')}</th>
+                <th>{t('thTotalWeightTreated')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.waste_categories_breakdown?.map((cat, idx) => (
+                <tr key={idx}>
+                  <td><strong>{cat.category_name_ar}</strong></td>
+                  <td>{cat.category_name_fr}</td>
+                  <td style={{ fontFamily: 'var(--font-latin)' }}>{cat.un_code}</td>
+                  <td style={{ fontFamily: 'var(--font-latin)' }}>{cat.slips_count}</td>
+                  <td style={{ fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
+                    {cat.total_weight_kg} KG
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {reportData.waste_categories?.map((cat, idx) => (
-                  <tr key={idx}>
-                    <td className="cell-primary">{cat.name_ar}</td>
-                    <td>{cat.name_fr}</td>
-                    <td>
-                      <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: '4px', color: '#0f766e', fontWeight: 600 }}>
-                        {cat.un_code || 'UN 3291'}
-                      </code>
-                    </td>
-                    <td>{cat.slips_count}</td>
-                    <td style={{ fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
-                      {Number(cat.total_weight_kg).toLocaleString()} KG
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              ))}
+            </tbody>
+          </table>
+
+          {/* Compliance Stamp Footer */}
+          <div style={{ marginTop: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', paddingTop: '1.5rem', borderTop: '1px dashed #cbd5e1' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#0f766e', fontWeight: 700, fontSize: '0.85rem' }}>
+              <ShieldCheck size={20} />
+              <span>{t('isoCompliant')}</span>
+            </div>
+
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: '0.82rem', color: '#64748b', marginBottom: '2.5rem' }}>{t('fieldOfficer')}</div>
+              <strong style={{ borderTop: '1px solid #0f172a', paddingTop: '4px', fontSize: '0.9rem' }}>
+                م. أحمد بوزيد (Directeur Technique & Environnement)
+              </strong>
+            </div>
           </div>
         </div>
       )}

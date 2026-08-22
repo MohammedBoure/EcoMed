@@ -6,6 +6,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { dashboardService } from '../../services/dashboardService';
 import StatusBadge from '../../components/common/StatusBadge';
 import {
@@ -16,12 +17,11 @@ import {
   PenTool,
   RefreshCw,
   CheckCircle2,
-  AlertCircle,
-  Building2,
-  Clock
+  Building2
 } from 'lucide-react';
 
 export const DriverDashboardPage = () => {
+  const { t } = useLanguage();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -45,7 +45,7 @@ export const DriverDashboardPage = () => {
     return (
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '0.75rem', color: '#64748b' }}>
         <RefreshCw size={20} className="spin" />
-        <span>جاري تحميل مسار ومحطات الجمع الميداني...</span>
+        <span>{t('driverLoadingRoute')}</span>
       </div>
     );
   }
@@ -57,46 +57,46 @@ export const DriverDashboardPage = () => {
         <div className="page-title-group">
           <h1 className="page-title">
             <Truck className="title-icon" />
-            <span>مسار الجمع اليومي للمندوب الميداني</span>
+            <span>{t('driverTitle')}</span>
           </h1>
           <p className="page-subtitle">
-            قائمة المنشآت الصحية والمخابر المطلوب استلام النفايات منها وتوثيق الـ BSD اليوم
+            {t('driverSubtitle')}
           </p>
         </div>
 
         <div className="page-actions">
-          <button onClick={loadDriverData} className="btn btn-secondary btn-sm">
+          <button onClick={loadDriverData} className="btn btn-secondary btn-sm" style={{ borderRadius: '0px' }}>
             <RefreshCw size={14} />
-            <span>تحديث المسار</span>
+            <span>{t('btnRefreshRoute')}</span>
           </button>
         </div>
       </div>
 
       {/* Driver Stats KPI Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.75rem' }}>
-        <div className="kpi-card">
+        <div className="kpi-card" style={{ borderRadius: '0px' }}>
           <div className="kpi-card-top">
-            <span className="kpi-label">المحطات والعيادات المتبقية</span>
-            <div className="kpi-icon-badge sky">
+            <span className="kpi-label">{t('driverRemainingStops')}</span>
+            <div className="kpi-icon-badge sky" style={{ borderRadius: '0px' }}>
               <MapPin size={20} />
             </div>
           </div>
           <div className="kpi-value">
             {data?.total_stops_count || 0}
-            <span className="kpi-unit">محطة</span>
+            <span className="kpi-unit">{t('driverStopsCountUnit')}</span>
           </div>
         </div>
 
-        <div className="kpi-card">
+        <div className="kpi-card" style={{ borderRadius: '0px' }}>
           <div className="kpi-card-top">
-            <span className="kpi-label">الشحنات المستلمة والموثقة اليوم</span>
-            <div className="kpi-icon-badge emerald">
+            <span className="kpi-label">{t('driverCompletedToday')}</span>
+            <div className="kpi-icon-badge emerald" style={{ borderRadius: '0px' }}>
               <CheckCircle2 size={20} />
             </div>
           </div>
           <div className="kpi-value">
             {data?.completed_count || 0}
-            <span className="kpi-unit">BSD</span>
+            <span className="kpi-unit">{t('driverBsdUnit')}</span>
           </div>
         </div>
       </div>
@@ -104,7 +104,7 @@ export const DriverDashboardPage = () => {
       {/* Stops List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '2rem' }}>
         <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#0f172a', margin: '0.5rem 0 0.25rem' }}>
-          محطات الجمع المجدولة بالمسار:
+          {t('driverStopsListTitle')}
         </h3>
 
         {data?.active_stops?.length > 0 ? (
@@ -113,6 +113,7 @@ export const DriverDashboardPage = () => {
               key={stop.id}
               className="card"
               style={{
+                borderRadius: '0px',
                 borderRight: stop.urgency === 'CRITICAL' ? '4px solid #e11d48' : stop.urgency === 'URGENT' ? '4px solid #f59e0b' : '4px solid #0f766e',
               }}
             >
@@ -124,7 +125,7 @@ export const DriverDashboardPage = () => {
                       <h4 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a', fontWeight: 700 }}>
                         {stop.facility_name}
                       </h4>
-                      <span className="cell-code">({stop.client_code})</span>
+                      <span className="cell-code" style={{ borderRadius: '0px' }}>({stop.client_code})</span>
                     </div>
 
                     <p style={{ margin: '4px 0', color: '#475569', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -134,7 +135,7 @@ export const DriverDashboardPage = () => {
 
                     <p style={{ margin: '4px 0', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <Phone size={14} color="#0284c7" />
-                      <span style={{ color: '#64748b' }}>هاتف المسؤول: </span>
+                      <span style={{ color: '#64748b' }}>{t('driverResponsiblePhone')}</span>
                       <a href={`tel:${stop.client_phone}`} style={{ color: '#0284c7', fontWeight: 600, fontFamily: 'var(--font-latin)' }}>
                         {stop.client_phone}
                       </a>
@@ -142,7 +143,9 @@ export const DriverDashboardPage = () => {
 
                     <div style={{ marginTop: '8px', fontSize: '0.84rem', color: '#334155', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <Scale size={14} color="#0f766e" />
-                      <span>التقدير المبدئي: <strong>{stop.estimated_weight_kg} KG</strong> ({stop.estimated_containers_count} حاوية)</span>
+                      <span>
+                        {t('driverInitialEstimate')} <strong>{stop.estimated_weight_kg} KG</strong> ({stop.estimated_containers_count} {t('driverContainersUnit')})
+                      </span>
                     </div>
                   </div>
 
@@ -151,9 +154,10 @@ export const DriverDashboardPage = () => {
                     <Link
                       to={`/driver/collect?pickup_id=${stop.id}&client_id=${stop.client_id}&facility=${encodeURIComponent(stop.facility_name)}`}
                       className="btn btn-primary"
+                      style={{ borderRadius: '0px' }}
                     >
                       <PenTool size={15} />
-                      <span>تسجيل الوزن والتوقيع</span>
+                      <span>{t('btnRecordWeightSign')}</span>
                     </Link>
                   </div>
                 </div>
@@ -161,13 +165,13 @@ export const DriverDashboardPage = () => {
             </div>
           ))
         ) : (
-          <div className="card">
+          <div className="card" style={{ borderRadius: '0px' }}>
             <div className="card-body" style={{ textAlign: 'center', padding: '3rem 1.5rem' }}>
               <div
                 style={{
                   width: '56px',
                   height: '56px',
-                  borderRadius: '50%',
+                  borderRadius: '0px',
                   backgroundColor: '#ecfdf5',
                   color: '#059669',
                   display: 'flex',
@@ -178,9 +182,9 @@ export const DriverDashboardPage = () => {
               >
                 <CheckCircle2 size={32} />
               </div>
-              <h3 style={{ margin: '0 0 6px 0', color: '#0f172a' }}>تم إكمال جميع محطات الجمع المقررة لليوم!</h3>
+              <h3 style={{ margin: '0 0 6px 0', color: '#0f172a' }}>{t('driverAllDoneTitle')}</h3>
               <p style={{ color: '#64748b', margin: 0 }}>
-                تم استلام وتوثيق كافة الشحنات وإيداعها في السجل المركزي للمحرقة.
+                {t('driverAllDoneDesc')}
               </p>
             </div>
           </div>

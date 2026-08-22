@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useLanguage } from '../../context/LanguageContext';
 import { manifestService } from '../../services/manifestService';
 import { useAuth } from '../../context/AuthContext';
 import SignatureCanvas from '../../components/common/SignatureCanvas';
@@ -15,22 +16,18 @@ import {
   Building2,
   CheckCircle2,
   ArrowRight,
-  Truck,
-  User,
-  Package,
-  ShieldCheck,
-  Save,
-  AlertCircle
+  Save
 } from 'lucide-react';
 
 export const FieldCollectionPage = () => {
+  const { t } = useLanguage();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
 
   const pickupId = searchParams.get('pickup_id') || '1';
   const clientId = searchParams.get('client_id') || '1';
-  const facilityName = searchParams.get('facility') || 'المنشأة الطبية';
+  const facilityName = searchParams.get('facility') || 'Clinique Centrale';
 
   const [certifiedWeight, setCertifiedWeight] = useState('');
   const [containersCount, setContainersCount] = useState('2');
@@ -45,7 +42,7 @@ export const FieldCollectionPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!clientSignature) {
-      alert('يرجى أخذ التوقيع الإلكتروني لمسؤول المنشأة الطبية على الشاشة لتوثيق استمارة الـ BSD.');
+      alert(t('collectSignAlert'));
       return;
     }
 
@@ -67,7 +64,7 @@ export const FieldCollectionPage = () => {
 
       setSuccess(true);
     } catch (err) {
-      alert(err.response?.data?.detail || 'فشل توثيق استلام الشحنة');
+      alert(err.response?.data?.detail || t('collectFailAlert'));
     } finally {
       setLoading(false);
     }
@@ -76,13 +73,13 @@ export const FieldCollectionPage = () => {
   if (success) {
     return (
       <div style={{ maxWidth: '600px', margin: '3rem auto' }}>
-        <div className="card">
+        <div className="card" style={{ borderRadius: '0px' }}>
           <div className="card-body" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
             <div
               style={{
                 width: '64px',
                 height: '64px',
-                borderRadius: '50%',
+                borderRadius: '0px',
                 backgroundColor: '#ecfdf5',
                 color: '#059669',
                 display: 'flex',
@@ -95,18 +92,19 @@ export const FieldCollectionPage = () => {
             </div>
 
             <h2 style={{ color: '#0f766e', margin: '0 0 0.5rem 0', fontSize: '1.4rem', fontWeight: 800 }}>
-              تم توثيق الاستلام الميداني وإصدار استمارة الـ BSD
+              {t('collectSuccessTitle')}
             </h2>
             <p style={{ color: '#475569', marginBottom: '2rem', lineHeight: 1.6 }}>
-              تم تسجيل الوزن الفعلي المعاير ({certifiedWeight} كغ) وحفظ التوقيع الإلكتروني بنجاح في قاعدة البيانات المركزية.
+              {t('collectSuccessDesc')} ({certifiedWeight} {t('kgUnit')})
             </p>
 
             <button
               onClick={() => navigate('/driver/dashboard')}
               className="btn btn-primary btn-lg"
+              style={{ borderRadius: '0px' }}
             >
               <ArrowRight size={18} />
-              <span>العودة لمسار الجمع اليومي</span>
+              <span>{t('btnBackToRoute')}</span>
             </button>
           </div>
         </div>
@@ -116,11 +114,11 @@ export const FieldCollectionPage = () => {
 
   return (
     <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-      <div className="card">
-        <div className="card-header">
+      <div className="card" style={{ borderRadius: '0px' }}>
+        <div className="card-header" style={{ borderRadius: '0px' }}>
           <div className="card-header-title">
             <PenTool size={20} color="#0f766e" />
-            <span>توثيق استلام نفايات طبية ميدانياً (وصل BSD)</span>
+            <span>{t('collectTitle')}</span>
           </div>
         </div>
 
@@ -130,7 +128,7 @@ export const FieldCollectionPage = () => {
             style={{
               background: '#f8fafc',
               border: '1px solid #e2e8f0',
-              borderRadius: '8px',
+              borderRadius: '0px',
               padding: '0.85rem 1rem',
               display: 'flex',
               justifyContent: 'space-between',
@@ -142,7 +140,7 @@ export const FieldCollectionPage = () => {
               <Building2 size={18} color="#0f766e" />
               <strong style={{ color: '#0f172a' }}>{facilityName}</strong>
             </div>
-            <span className="badge badge-info">طلب رقم #{pickupId}</span>
+            <span className="badge badge-info" style={{ borderRadius: '0px' }}>{t('collectRequestPill')}{pickupId}</span>
           </div>
 
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -150,14 +148,14 @@ export const FieldCollectionPage = () => {
             <div className="form-group">
               <label className="form-label required" style={{ fontSize: '1rem', fontWeight: 700, color: '#0f766e' }}>
                 <Scale size={18} />
-                <span>الوزن المقاس على الميزان المعاير (كغ)</span>
+                <span>{t('collectScaleWeight')}</span>
               </label>
               <input
                 type="number"
                 step="0.1"
                 min="0.1"
                 required
-                placeholder="مثال: 18.5"
+                placeholder="Ex: 18.5"
                 value={certifiedWeight}
                 onChange={(e) => setCertifiedWeight(e.target.value)}
                 className="form-input"
@@ -167,6 +165,7 @@ export const FieldCollectionPage = () => {
                   textAlign: 'center',
                   padding: '0.75rem',
                   borderColor: '#0f766e',
+                  borderRadius: '0px',
                   fontFamily: 'var(--font-latin)',
                 }}
               />
@@ -174,37 +173,39 @@ export const FieldCollectionPage = () => {
 
             <div className="form-grid-2">
               <div className="form-group">
-                <label className="form-label required">صنف النفايات المستلمة</label>
+                <label className="form-label required">{t('collectWasteType')}</label>
                 <select
                   value={wasteTypeId}
                   onChange={(e) => setWasteTypeId(e.target.value)}
                   className="form-select"
+                  style={{ borderRadius: '0px' }}
                 >
-                  <option value="1">نفايات حادة (إبر ومشارط - علب صفراء)</option>
-                  <option value="2">نفايات معدية وعلاجية (أكياس صفراء)</option>
-                  <option value="3">أدوية ومستحضرات منتهية الصلاحية</option>
-                  <option value="4">كواشف كيميائية ومخبرية</option>
+                  <option value="1">{t('termDASRISharps')}</option>
+                  <option value="2">{t('termDASRIInfectious')}</option>
+                  <option value="3">{t('termExpiredPharma')}</option>
+                  <option value="4">{t('termLabChemical')}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label required">نوع التغليف والحاويات</label>
+                <label className="form-label required">{t('collectPackaging')}</label>
                 <select
                   value={packagingType}
                   onChange={(e) => setPackagingType(e.target.value)}
                   className="form-select"
+                  style={{ borderRadius: '0px' }}
                 >
-                  <option value="YELLOW_BOX">علب صفراء صلبة (Boîtes Jaunes)</option>
-                  <option value="SPECIAL_BAG">أكياس صفراء مخصصة (Sacs)</option>
-                  <option value="SAFETY_BOX_SHARPS">حاويات أمان الإبر (Safety Boxes)</option>
-                  <option value="DRUM">براميل محكمة الإغلاق (Fûts)</option>
+                  <option value="YELLOW_BOX">{t('packYellowBox')}</option>
+                  <option value="SPECIAL_BAG">{t('packSpecialBag')}</option>
+                  <option value="SAFETY_BOX_SHARPS">{t('packSafetyBox')}</option>
+                  <option value="DRUM">{t('packDrum')}</option>
                 </select>
               </div>
             </div>
 
             <div className="form-grid-2">
               <div className="form-group">
-                <label className="form-label required">عدد الحاويات / العلب المستلمة</label>
+                <label className="form-label required">{t('collectContainersCount')}</label>
                 <input
                   type="number"
                   min="1"
@@ -212,18 +213,20 @@ export const FieldCollectionPage = () => {
                   value={containersCount}
                   onChange={(e) => setContainersCount(e.target.value)}
                   className="form-input"
+                  style={{ borderRadius: '0px' }}
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label required">اسم ممثل المنشأة / الطبيب الحاضر</label>
+                <label className="form-label required">{t('collectSupervisorName')}</label>
                 <input
                   type="text"
                   required
-                  placeholder="مثال: د. كريم بلقاسم"
+                  placeholder="Ex: Dr. Karim Belkacem"
                   value={clientSupervisorName}
                   onChange={(e) => setClientSupervisorName(e.target.value)}
                   className="form-input"
+                  style={{ borderRadius: '0px' }}
                 />
               </div>
             </div>
@@ -231,20 +234,21 @@ export const FieldCollectionPage = () => {
             {/* Signature Canvas */}
             <div className="form-group">
               <SignatureCanvas
-                label="التوقيع الإلكتروني لمسؤول المنشأة الصحية"
+                label={t('collectSignatureLabel')}
                 onSave={(dataUrl) => setClientSignature(dataUrl)}
                 onClear={() => setClientSignature(null)}
               />
             </div>
 
             <div className="form-group">
-              <label className="form-label">ملاحظات ميدانية إضافية</label>
+              <label className="form-label">{t('collectNotes')}</label>
               <input
                 type="text"
-                placeholder="حالة التغليف، التعقيم، أو تسليم أكياس جديدة..."
+                placeholder={t('collectNotesPlaceholder')}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="form-input"
+                style={{ borderRadius: '0px' }}
               />
             </div>
 
@@ -252,10 +256,10 @@ export const FieldCollectionPage = () => {
               type="submit"
               disabled={loading}
               className="btn btn-primary btn-lg"
-              style={{ marginTop: '0.5rem' }}
+              style={{ marginTop: '0.5rem', borderRadius: '0px' }}
             >
               <Save size={18} />
-              <span>{loading ? 'جاري توثيق الاستلام...' : 'حفظ وتوثيق استمارة الـ BSD رسمياً'}</span>
+              <span>{loading ? t('collectSubmitting') : t('btnSaveRecordBSD')}</span>
             </button>
           </form>
         </div>

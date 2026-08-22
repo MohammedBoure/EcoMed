@@ -4,12 +4,14 @@
  * نافذة عرض رمز QR المشفر لشهادات الإتلاف الرسمية مع رابط الفحص المباشر للمفتشين.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import Modal from './Modal';
-import { QrCode, ExternalLink, ShieldCheck, Copy, Check } from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import { ExternalLink, ShieldCheck, Copy, Check } from 'lucide-react';
 
 export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
-  const [copied, setCopied] = React.useState(false);
+  const { t } = useLanguage();
+  const [copied, setCopied] = useState(false);
   if (!certificate) return null;
 
   const qrPayload = certificate.qr_code_payload || '';
@@ -22,7 +24,7 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="رمز التحقق المشفر لشهادة الإتلاف" maxWidth="500px">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('qrCertTokenTitle', 'رمز التحقق المشفر لشهادة الإتلاف')} maxWidth="500px">
       <div style={{ textAlign: 'center' }}>
         <div
           style={{
@@ -37,7 +39,7 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
           }}
         >
           <ShieldCheck size={18} />
-          <span>مطابق وموثق بالسجل البيئي المركزي</span>
+          <span>{t('certifiedRegistryNotice', 'مطابق وموثق بالسجل البيئي المركزي')}</span>
         </div>
 
         {/* QR Code Container */}
@@ -71,15 +73,15 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>رقم الشهادة الرسمية:</span>
+            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>{t('thCertNumber', 'رقم الشهادة الرسمية')}:</span>
             <strong style={{ color: '#0f766e', fontFamily: 'var(--font-latin)' }}>{certificate.certificate_number}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>المنشأة الصحية:</span>
+            <span style={{ color: '#64748b', fontSize: '0.85rem' }}>{t('fieldFacilityName', 'المنشأة الصحية')}:</span>
             <strong>{certificate.facility_name}</strong>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', paddingTop: '8px', borderTop: '1px solid #e2e8f0' }}>
-            <span style={{ color: '#64748b', fontSize: '0.78rem' }}>رمز التحقق (Token):</span>
+            <span style={{ color: '#64748b', fontSize: '0.78rem' }}>Token:</span>
             <button
               onClick={handleCopy}
               type="button"
@@ -87,7 +89,7 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
               style={{ fontSize: '0.75rem', padding: '2px 8px' }}
             >
               {copied ? <Check size={12} color="#059669" /> : <Copy size={12} />}
-              <span>{copied ? 'تم النسخ' : 'نسخ الرمز'}</span>
+              <span>{copied ? t('btnCopied', 'تم النسخ') : t('btnCopyToken', 'نسخ الرمز')}</span>
             </button>
           </div>
         </div>
@@ -102,7 +104,7 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
             style={{ width: '100%' }}
           >
             <ExternalLink size={16} />
-            <span>فتح صفحة التحقق الرقابية للمفتشين</span>
+            <span>{t('btnOpenInspectorPage', 'فتح صفحة التحقق الرقابية للمفتشين')}</span>
           </a>
         </div>
       </div>
@@ -111,4 +113,3 @@ export const QRViewerModal = ({ isOpen, onClose, certificate }) => {
 };
 
 export default QRViewerModal;
-

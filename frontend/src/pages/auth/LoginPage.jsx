@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   ShieldCheck,
   Lock,
@@ -15,11 +16,11 @@ import {
   AlertCircle,
   Building2,
   Truck,
-  Shield,
-  KeyRound
+  Shield
 } from 'lucide-react';
 
 export const LoginPage = () => {
+  const { t } = useLanguage();
   const [usernameOrEmail, setUsernameOrEmail] = useState('admin');
   const [password, setPassword] = useState('admin123');
   const [loading, setLoading] = useState(false);
@@ -50,7 +51,7 @@ export const LoginPage = () => {
         navigate('/', { replace: true });
       }
     } catch (err) {
-      setErrorMessage(err.response?.data?.detail || 'اسم المستخدم أو كلمة المرور غير صحيحة');
+      setErrorMessage(err.response?.data?.detail || t('loginError'));
     } finally {
       setLoading(false);
     }
@@ -64,13 +65,13 @@ export const LoginPage = () => {
 
   return (
     <div style={{ maxWidth: '480px', margin: '3.5rem auto' }}>
-      <div className="card" style={{ boxShadow: 'var(--shadow-lg)' }}>
+      <div className="card" style={{ boxShadow: 'var(--shadow-lg)', borderRadius: '0px' }}>
         <div style={{ padding: '2rem 2.25rem 1.5rem', textAlign: 'center', borderBottom: '1px solid #f1f5f9' }}>
           <div
             style={{
               width: '52px',
               height: '52px',
-              borderRadius: '14px',
+              borderRadius: '0px',
               background: 'linear-gradient(135deg, #0d9488 0%, #047857 100%)',
               display: 'flex',
               alignItems: 'center',
@@ -83,16 +84,16 @@ export const LoginPage = () => {
           </div>
 
           <h2 style={{ fontSize: '1.45rem', fontWeight: 800, color: '#0f172a', margin: '0 0 0.35rem 0' }}>
-            تسجيل الدخول للمنظومة
+            {t('loginTitle')}
           </h2>
           <p style={{ color: '#64748b', fontSize: '0.86rem', margin: 0 }}>
-            المنظومة الوطنية لمعالجة وحرق النفايات الطبية والصيدلانية
+            {t('loginSubtitle')}
           </p>
         </div>
 
         <div className="card-body" style={{ padding: '2rem 2.25rem' }}>
           {errorMessage && (
-            <div className="alert-box alert-danger" style={{ marginBottom: '1.25rem' }}>
+            <div className="alert-box alert-danger" style={{ marginBottom: '1.25rem', borderRadius: '0px' }}>
               <AlertCircle className="alert-icon" />
               <div>{errorMessage}</div>
             </div>
@@ -100,7 +101,7 @@ export const LoginPage = () => {
 
           <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
             <div className="form-group">
-              <label className="form-label required">اسم المستخدم أو البريد الإلكتروني</label>
+              <label className="form-label required">{t('loginUsernameLabel')}</label>
               <div style={{ position: 'relative' }}>
                 <input
                   type="text"
@@ -108,7 +109,7 @@ export const LoginPage = () => {
                   value={usernameOrEmail}
                   onChange={(e) => setUsernameOrEmail(e.target.value)}
                   className="form-input"
-                  style={{ paddingRight: '2.5rem' }}
+                  style={{ borderRadius: '0px', paddingRight: '2.5rem' }}
                   placeholder="admin"
                 />
                 <User
@@ -120,7 +121,7 @@ export const LoginPage = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label required">كلمة المرور</label>
+              <label className="form-label required">{t('loginPasswordLabel')}</label>
               <div style={{ position: 'relative' }}>
                 <input
                   type="password"
@@ -128,7 +129,7 @@ export const LoginPage = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="form-input"
-                  style={{ paddingRight: '2.5rem' }}
+                  style={{ borderRadius: '0px', paddingRight: '2.5rem' }}
                   placeholder="••••••••"
                 />
                 <Lock
@@ -143,10 +144,10 @@ export const LoginPage = () => {
               type="submit"
               disabled={loading}
               className="btn btn-primary btn-lg"
-              style={{ width: '100%', marginTop: '0.5rem' }}
+              style={{ width: '100%', marginTop: '0.5rem', borderRadius: '0px' }}
             >
               <LogIn size={18} />
-              <span>{loading ? 'جاري التحقق من الصلاحيات...' : 'دخول المنظومة'}</span>
+              <span>{loading ? t('loginLoading') : t('loginBtn')}</span>
             </button>
           </form>
 
@@ -159,7 +160,7 @@ export const LoginPage = () => {
             }}
           >
             <div style={{ fontSize: '0.8rem', color: '#64748b', fontWeight: 600, marginBottom: '0.6rem', textAlign: 'center' }}>
-              تسجيل سريع للحسابات التجريبية:
+              {t('btnQuickDemo')}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -173,14 +174,14 @@ export const LoginPage = () => {
                   padding: '6px 12px',
                   background: usernameOrEmail === 'admin' ? '#f0fdfa' : '#f8fafc',
                   border: `1px solid ${usernameOrEmail === 'admin' ? '#0f766e' : '#e2e8f0'}`,
-                  borderRadius: '6px',
+                  borderRadius: '0px',
                   cursor: 'pointer',
                   fontSize: '0.82rem',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0f766e', fontWeight: 700 }}>
                   <Shield size={14} />
-                  <span>لوحة الإدارة (Admin)</span>
+                  <span>{t('loginAdminRole')}</span>
                 </div>
                 <code style={{ fontSize: '0.78rem', color: '#64748b' }}>admin / admin123</code>
               </button>
@@ -195,14 +196,14 @@ export const LoginPage = () => {
                   padding: '6px 12px',
                   background: usernameOrEmail === 'lab_alchifa' ? '#f0fdfa' : '#f8fafc',
                   border: `1px solid ${usernameOrEmail === 'lab_alchifa' ? '#0f766e' : '#e2e8f0'}`,
-                  borderRadius: '6px',
+                  borderRadius: '0px',
                   cursor: 'pointer',
                   fontSize: '0.82rem',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0369a1', fontWeight: 700 }}>
                   <Building2 size={14} />
-                  <span>المخبر الطبي (Lab Client)</span>
+                  <span>{t('loginLabRole')}</span>
                 </div>
                 <code style={{ fontSize: '0.78rem', color: '#64748b' }}>lab_alchifa / lab123</code>
               </button>
@@ -217,14 +218,14 @@ export const LoginPage = () => {
                   padding: '6px 12px',
                   background: usernameOrEmail === 'driver_ahmed' ? '#f0fdfa' : '#f8fafc',
                   border: `1px solid ${usernameOrEmail === 'driver_ahmed' ? '#0f766e' : '#e2e8f0'}`,
-                  borderRadius: '6px',
+                  borderRadius: '0px',
                   cursor: 'pointer',
                   fontSize: '0.82rem',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#059669', fontWeight: 700 }}>
                   <Truck size={14} />
-                  <span>السائق الميداني (Driver)</span>
+                  <span>{t('loginDriverRole')}</span>
                 </div>
                 <code style={{ fontSize: '0.78rem', color: '#64748b' }}>driver_ahmed / driver123</code>
               </button>

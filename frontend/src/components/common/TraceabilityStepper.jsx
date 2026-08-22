@@ -18,11 +18,7 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   ShieldCheck,
-  MapPin,
-  PenTool,
-  QrCode
 } from 'lucide-react';
 
 export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificateClick }) => {
@@ -37,13 +33,16 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
         return 5;
       case 'treated':
       case 'processing':
+      case 'treated_incinerated':
         return 4;
       case 'collected':
       case 'in_transit':
       case 'picked_up':
+      case 'received_at_facility':
         return 3;
       case 'assigned':
       case 'scheduled':
+      case 'truck_dispatched':
         return 2;
       case 'pending':
       case 'requested':
@@ -63,7 +62,7 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
       icon: FileCheck,
       timestamp: pickup.created_at || pickup.scheduled_date || '2026-08-20 08:30',
       details: [
-        { label: t('fieldFacilityName', 'المؤسسة الصحية'), value: pickup.client_name || pickup.client_code || 'Clinique Centrale' },
+        { label: t('fieldFacilityName', 'المؤسسة الصحية'), value: pickup.client_name || pickup.facility_name || pickup.client_code || 'Clinique Centrale' },
         { label: t('fieldWasteType', 'نوع النفايات'), value: pickup.waste_type || t('termDASRI', 'DASRI - نفايات معدية وحادة') },
         { label: t('statusPending', 'الحالة'), value: t('stepCompleted', 'معتمد بالنظام') },
       ],
@@ -77,8 +76,8 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
       timestamp: pickup.assigned_at || (currentStageIndex >= 2 ? '2026-08-20 09:15' : null),
       details: [
         { label: t('stepOperator', 'السائق الميداني'), value: pickup.driver_name || 'كمال بن عيسى (Chauffeur #02)' },
-        { label: 'رقم الشاحنة / Véhicule', value: pickup.vehicle_plate || '01928-118-18 (Iveco Daily Euro 6)' },
-        { label: 'تتبع المسار / GPS', value: currentStageIndex >= 2 ? 'محدد الموقع بدقة (Jijel Est)' : 'بانتظار الانطلاق' },
+        { label: t('stepVehiclePlate', 'رقم الشاحنة المرخصة'), value: pickup.vehicle_plate || '01928-118-18 (Iveco Daily Euro 6)' },
+        { label: t('stepGpsTracking', 'تتبع المسار والموقع'), value: currentStageIndex >= 2 ? t('stepGpsActive', 'محدد الموقع بدقة (Jijel Est)') : t('stepGpsWaiting', 'بانتظار الانطلاق') },
       ],
     },
     {
@@ -89,9 +88,9 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
       icon: Scale,
       timestamp: pickup.actual_pickup_date || (currentStageIndex >= 3 ? '2026-08-20 10:45' : null),
       details: [
-        { label: t('stepWeight', 'الوزن الصافي الموزون'), value: pickup.actual_weight_kg ? `${pickup.actual_weight_kg} kg` : (currentStageIndex >= 3 ? '42.50 kg' : 'بانتظار الوزن') },
-        { label: t('fieldBsdNum', 'رقم استمارة BSD'), value: pickup.bsd_number || (currentStageIndex >= 3 ? 'BSD-2026-0894' : 'قيد الإصدار') },
-        { label: 'التوقيع الإلكتروني / Signature', value: currentStageIndex >= 3 ? '✅ موقّع على الشاشة وموثق' : 'بانتظار الاستلام' },
+        { label: t('stepWeight', 'الوزن الصافي الموزون'), value: pickup.actual_weight_kg ? `${pickup.actual_weight_kg} kg` : (currentStageIndex >= 3 ? '42.50 kg' : t('statusPending', 'بانتظار الوزن')) },
+        { label: t('fieldBsdNum', 'رقم استمارة BSD'), value: pickup.bsd_number || (currentStageIndex >= 3 ? 'BSD-2026-0894' : t('stepPending', 'قيد الإصدار')) },
+        { label: t('stepElectronicSignature', 'التوقيع الإلكتروني'), value: currentStageIndex >= 3 ? t('stepSignedAndDocumented', 'موقّع على الشاشة وموثق ✅') : t('stepPendingCollection', 'بانتظار الاستلام') },
       ],
     },
     {
@@ -102,10 +101,10 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
       icon: Flame,
       timestamp: pickup.treated_at || (currentStageIndex >= 4 ? '2026-08-20 14:20' : null),
       details: [
-        { label: t('termBatch', 'رقم دفعة الحرق (Lot)'), value: pickup.treatment_batch_code || (currentStageIndex >= 4 ? 'TB-2026-BATCH-088' : 'مجدول بالحرق') },
-        { label: t('termPrimaryChamber', 'حرارة الحجرة الابتدائية'), value: currentStageIndex >= 4 ? '895°C (Conforme)' : '--' },
-        { label: t('termSecondaryChamber', 'حرارة الحجرة الثانوية'), value: currentStageIndex >= 4 ? '1215°C (+1200°C Conforme)' : '--' },
-        { label: t('termBottomAsh', 'نسبة الرماد المتخلف'), value: currentStageIndex >= 4 ? '3.8% (< 10% Conforme)' : '--' },
+        { label: t('stepBatchCode', 'رقم دفعة الحرق (Lot)'), value: pickup.treatment_batch_code || (currentStageIndex >= 4 ? 'TB-2026-BATCH-088' : t('statusScheduled', 'مجدول بالحرق')) },
+        { label: t('stepPrimaryChamberTemp', 'حرارة الحجرة الابتدائية'), value: currentStageIndex >= 4 ? '895°C (Conforme)' : '--' },
+        { label: t('stepSecondaryChamberTemp', 'حرارة الحجرة الثانوية'), value: currentStageIndex >= 4 ? '1215°C (+1200°C Conforme)' : '--' },
+        { label: t('stepBottomAshRatio', 'نسبة الرماد المتخلف'), value: currentStageIndex >= 4 ? '3.8% (< 10% Conforme)' : '--' },
       ],
     },
     {
@@ -116,9 +115,9 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
       icon: Award,
       timestamp: pickup.certificate_issued_at || (currentStageIndex >= 5 ? '2026-08-20 16:00' : null),
       details: [
-        { label: t('stepCertCode', 'رقم الشهادة المعتمدة'), value: pickup.certificate_code || (currentStageIndex >= 5 ? 'CERT-DZ-2026-0941' : 'بانتظار اكتمال الدورة') },
-        { label: t('officialPermit', 'الاعتماد البيئي'), value: 'DEC-ENV-2024-18-0994' },
-        { label: 'التحقق السريع / QR Hash', value: currentStageIndex >= 5 ? 'SHA-256 Validated ✅' : 'قيد الإنشاء' },
+        { label: t('stepCertCode', 'رقم الشهادة المعتمدة'), value: pickup.certificate_code || (currentStageIndex >= 5 ? 'CERT-DZ-2026-0941' : t('statusPending', 'بانتظار اكتمال الدورة')) },
+        { label: t('officialPermitShort', 'الاعتماد البيئي'), value: 'DEC-ENV-2024-18-0994' },
+        { label: t('stepQrValidation', 'التحقق السريع المشفر'), value: currentStageIndex >= 5 ? t('stepQrHashVerified', 'بصمة SHA-256 موثقة ومطابقة ✅') : t('stepPending', 'قيد الإنشاء') },
       ],
     },
   ];
@@ -198,27 +197,23 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
           position: 'relative',
         }}
       >
-        {stages.map((stage, idx) => {
+        {stages.map((stage) => {
           const isCompleted = stage.id < currentStageIndex;
           const isCurrent = stage.id === currentStageIndex;
-          const isPending = stage.id > currentStageIndex;
           const IconComponent = stage.icon;
 
           let badgeBg = '#f8fafc';
           let badgeBorder = '#cbd5e1';
           let badgeColor = '#64748b';
-          let barColor = '#e2e8f0';
 
           if (isCompleted) {
             badgeBg = '#047857';
             badgeBorder = '#047857';
             badgeColor = '#ffffff';
-            barColor = '#047857';
           } else if (isCurrent) {
             badgeBg = '#0284c7';
             badgeBorder = '#0284c7';
             badgeColor = '#ffffff';
-            barColor = '#0284c7';
           }
 
           return (
@@ -348,7 +343,7 @@ export const TraceabilityStepper = ({ pickup = {}, compact = false, onCertificat
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
               <ShieldCheck size={18} color="#2dd4bf" />
               <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#ffffff' }}>
-                {stages[expandedStage - 1]?.title} — تفاصيل التدقيق والامتثال الفني (Audit Log)
+                {stages[expandedStage - 1]?.title} — {t('stepAuditLog', 'تفاصيل التدقيق والامتثال الفني (Audit Log)')}
               </span>
             </div>
             <button

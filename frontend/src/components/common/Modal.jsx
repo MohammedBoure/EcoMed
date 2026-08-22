@@ -5,9 +5,12 @@
  */
 
 import React, { useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { X } from 'lucide-react';
 
 export const Modal = ({ isOpen, onClose, title, children, maxWidth = '650px' }) => {
+  const { t } = useLanguage();
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -24,15 +27,16 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = '650px' }) 
     <div className="modal-overlay" onClick={onClose}>
       <div
         className="modal-dialog"
-        style={{ maxWidth }}
+        style={{ maxWidth, borderRadius: '0px' }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="modal-header">
+        <div className="modal-header" style={{ borderRadius: '0px' }}>
           <h3 className="modal-title">{title}</h3>
           <button
             onClick={onClose}
             className="modal-close"
-            title="إغلاق النافذة (Esc)"
+            title={t('qrCloseEsc', 'إغلاق النافذة (Esc)')}
+            style={{ borderRadius: '0px' }}
           >
             <X size={20} />
           </button>
@@ -44,4 +48,3 @@ export const Modal = ({ isOpen, onClose, title, children, maxWidth = '650px' }) 
 };
 
 export default Modal;
-

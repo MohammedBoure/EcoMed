@@ -6,12 +6,16 @@
  */
 
 import React, { useRef, useState, useEffect } from 'react';
+import { useLanguage } from '../../context/LanguageContext';
 import { RotateCcw, PenTool, CheckCircle2 } from 'lucide-react';
 
-export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly = false, label = "التوقيع الإلكتروني" }) => {
+export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly = false, label }) => {
+  const { t } = useLanguage();
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const [hasSignature, setHasSignature] = useState(false);
+  const [, setHasSignature] = useState(false);
+
+  const displayLabel = label || t('btnSign', 'التوقيع الإلكتروني');
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -87,11 +91,11 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
   };
 
   return (
-    <div style={{ border: '1px solid #cbd5e1', borderRadius: '8px', padding: '14px', background: '#ffffff' }}>
+    <div style={{ border: '1px solid #cbd5e1', borderRadius: '0px', padding: '14px', background: '#ffffff' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
         <label className="form-label" style={{ marginBottom: 0 }}>
           <PenTool size={16} color="#0f766e" />
-          <span>{label}</span>
+          <span>{displayLabel}</span>
         </label>
         {!readOnly && (
           <button
@@ -100,7 +104,7 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
             className="btn btn-secondary btn-sm"
           >
             <RotateCcw size={13} />
-            <span>إعادة التوقيع</span>
+            <span>{t('btnResign', 'إعادة التوقيع')}</span>
           </button>
         )}
       </div>
@@ -118,7 +122,7 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
         onTouchEnd={stopDrawing}
         style={{
           border: '1px dashed #94a3b8',
-          borderRadius: '6px',
+          borderRadius: '0px',
           width: '100%',
           maxWidth: '420px',
           height: '150px',
@@ -131,7 +135,7 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
       {!readOnly && (
         <small style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#64748b', marginTop: '6px', fontSize: '0.8rem' }}>
           <CheckCircle2 size={13} color="#059669" />
-          <span>وقّع بإصبعك على شاشة اللمس أو بواسطة الفأرة لتوثيق استمارة الـ BSD رسمياً.</span>
+          <span>{t('certifiedSignatureNotice', 'وقّع بإصبعك على شاشة اللمس أو بواسطة الفأرة لتوثيق استمارة الـ BSD رسمياً.')}</span>
         </small>
       )}
     </div>
@@ -139,4 +143,3 @@ export const SignatureCanvas = ({ onSave, onClear, initialData = null, readOnly 
 };
 
 export default SignatureCanvas;
-

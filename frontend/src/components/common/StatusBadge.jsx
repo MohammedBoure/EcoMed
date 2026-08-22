@@ -26,7 +26,7 @@ const STATUS_DEFINITIONS = {
 
   // Conventions
   ACTIVE: { ar: 'ساري ومفعّل', fr: 'Actif & En Vigueur', variant: 'success' },
-  EXPIRING_SOON: { ar: 'يقترب من الانتهاء (30 يوم)', fr: 'Expire Bientôt', variant: 'warning' },
+  EXPIRING_SOON: { ar: 'يقترب من الانتهاء', fr: 'Expire Bientôt', variant: 'warning' },
   EXPIRED: { ar: 'منتهي الصلاحية', fr: 'Expiré', variant: 'danger' },
   DRAFT: { ar: 'مسودة عقد', fr: 'Brouillon', variant: 'neutral' },
   TERMINATED: { ar: 'مفسوخ', fr: 'Résilié', variant: 'danger' },
@@ -40,6 +40,9 @@ const STATUS_DEFINITIONS = {
 
   // Incineration batches
   IN_PROGRESS: { ar: 'قيد الحرق والاشتعال (+1200°C)', fr: 'Incinération en cours (+1200°C)', variant: 'fire' },
+
+  // Accounts
+  INACTIVE: { ar: 'معطّل', fr: 'Inactif', variant: 'danger' },
 };
 
 export const StatusBadge = ({ status, customLabel = null }) => {
