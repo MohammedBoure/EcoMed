@@ -76,7 +76,7 @@ def get_current_user(token: Optional[str] = Depends(oauth2_scheme)) -> Dict[str,
     uid = int(user_id)
     now = datetime.utcnow().timestamp()
 
-    # فحص الكاش الداخلي للطلبات المتزامنة (TTL 4 ثواني)
+    # فحص الكاش الداخلي للطلبات المتزامنة (TTL 30 ثانية)
     if uid in _USER_CACHE:
         cached_user, expire_at = _USER_CACHE[uid]
         if now < expire_at:
@@ -89,7 +89,7 @@ def get_current_user(token: Optional[str] = Depends(oauth2_scheme)) -> Dict[str,
             detail="الحساب غير موجود أو تم تعطيله",
         )
 
-    _USER_CACHE[uid] = (user, now + 4.0)
+    _USER_CACHE[uid] = (user, now + 30.0)
     return user
 
 

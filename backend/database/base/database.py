@@ -45,13 +45,15 @@ class Database:
         self._schema = SchemaInitializer(self._conn_mgr)
         self._backup = BackupManager(self._conn_mgr)
 
-        # كشف مباشر لـ engine لمحركات ORM أو التقارير المتقدمة
-        self.engine = self._conn_mgr.engine
-
         # تهيئة أو فحص المخطط
         self._schema.initialize()
         self._initialized = True
         logger.info("🌿 EcoMed Database initialized and ready for connections.")
+
+    @property
+    def engine(self):
+        """كشف كسول لـ SQLAlchemy Engine عند الحاجة فقط."""
+        return self._conn_mgr.engine
 
     # ==========================================================
     # واجهة الاتصال (Session & Connection Context)

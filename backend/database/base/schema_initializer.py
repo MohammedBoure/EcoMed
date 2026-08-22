@@ -163,8 +163,13 @@ class SchemaInitializer:
                 logger.warning(f"Note during {label} execution (may be already existing): {err}")
 
     def _create_default_admin(self, cursor) -> None:
-        """إنشاء حسابات تجريبية افتراضية للمدير العام، السائق، والمنشآت الصحية (مخبر تحاليل وعيادة)."""
+        """إنشاء حسابات تجريبية افتراضية للمدير العام، السائق، والمنشآت الصحية (فقط إن لم تكن موجودة)."""
         try:
+            # التحقق السريع من وجود حساب المدير العام لتفادي إعادة التشفير البطيء عند كل إقلاع
+            cursor.execute("SELECT id FROM Users WHERE username = %s LIMIT 1", (DEFAULT_ADMIN_USERNAME,))
+            if cursor.fetchone():
+                return  # الحسابات موجودة بالفعل، تجاوز الإنشاء الفوري
+
             def hash_pwd(p: str) -> str:
                 try:
                     import bcrypt
