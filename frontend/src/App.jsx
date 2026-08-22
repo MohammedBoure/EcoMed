@@ -8,6 +8,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { LanguageProvider } from './context/LanguageContext';
 import Layout from './components/layout/Layout';
 import ProtectedRoute from './components/common/ProtectedRoute';
 
@@ -46,8 +47,9 @@ import ClientStatementPage from './pages/client/ClientStatementPage';
 export function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <Layout>
+      <LanguageProvider>
+        <AuthProvider>
+          <Layout>
           <Routes>
             {/* Public Routes */}
             <Route path="/" element={<HomePage />} />
@@ -205,8 +207,9 @@ export function App() {
           </Routes>
         </Layout>
       </AuthProvider>
-    </BrowserRouter>
-  );
+    </LanguageProvider>
+  </BrowserRouter>
+);
 }
 
 export default App;

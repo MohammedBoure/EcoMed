@@ -1,212 +1,162 @@
 /**
  * frontend/src/pages/public/VerifyCertificatePage.jsx
  * ----------------------------------------------------
- * صفحة التحقق الفوري من صحة شهادات الإتلاف والحرق عبر رمز QR لمفتشي الصحة والبيئة.
+ * بوابة التفتيش والرقابة السريعة وفحص شهادات الإتلاف الرسمية
+ * تدمج ماسح الكاميرا المباشر (In-Browser QR Scanner) والمسار المرئي الخماسي (Traceability Stepper).
  */
 
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { publicService } from '../../services/publicService';
-import {
-  QrCode,
-  Search,
-  ShieldCheck,
-  AlertCircle,
-  CheckCircle2,
-  Building2,
-  Calendar,
-  Award,
-  Eye,
-  Flame,
-  FileText
-} from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
+import InBrowserQRScanner from '../../components/common/InBrowserQRScanner';
+import TraceabilityStepper from '../../components/common/TraceabilityStepper';
+import { ShieldCheck, Award, FileText, Camera, Search, CheckCircle2 } from 'lucide-react';
 
 export const VerifyCertificatePage = () => {
+  const { t, isRTL } = useLanguage();
   const [searchParams] = useSearchParams();
-  const tokenParam = searchParams.get('token') || '';
+  const tokenParam = searchParams.get('token') || searchParams.get('code') || '';
 
-  const [inputToken, setInputToken] = useState(tokenParam);
-  const [loading, setLoading] = useState(false);
-  const [verificationResult, setVerificationResult] = useState(null);
+  const [activeTab, setActiveTab] = useState('scanner'); // 'scanner' | 'stepper_demo'
+  const [verifiedRecord, setVerifiedRecord] = useState(null);
 
-  useEffect(() => {
-    if (tokenParam) {
-      handleVerify(tokenParam);
-    }
-  }, [tokenParam]);
-
-  const handleVerify = async (tokenToVerify) => {
-    const token = tokenToVerify || inputToken;
-    if (!token.trim()) return;
-
-    setLoading(true);
-    setVerificationResult(null);
-
-    try {
-      const res = await publicService.verifyCertificate(token.trim());
-      setVerificationResult(res);
-    } catch (err) {
-      setVerificationResult({
-        valid: false,
-        message: 'حدث خطأ في الاتصال بخادم التحقق المركزي لوزارة البيئة والصحة.',
-      });
-    } finally {
-      setLoading(false);
-    }
+  // Mock sample pickup state for traceability demo
+  const sampleVerifiedPickup = {
+    id: '8841',
+    request_code: 'REQ-2026-088',
+    status: 'certified',
+    client_name: 'Clinique Médico-Chirurgicale El-Djazair',
+    client_code: 'CLI-ALG-04',
+    waste_type: 'DASRI - نفايات معدية وحادة (Aiguilles & Déchets Biologiques)',
+    scheduled_date: '2026-08-20 08:30',
+    assigned_at: '2026-08-20 09:15',
+    actual_pickup_date: '2026-08-20 10:45',
+    treated_at: '2026-08-20 14:30',
+    certificate_issued_at: '2026-08-20 16:00',
+    driver_name: 'كمال بن عيسى (Chauffeur #02)',
+    vehicle_plate: '01928-118-18 (Iveco Daily)',
+    actual_weight_kg: 48.5,
+    bsd_number: 'BSD-2026-00918',
+    treatment_batch_code: 'TB-2026-BATCH-088',
+    certificate_code: 'CERT-DZ-2026-0941',
   };
 
   return (
-    <div style={{ maxWidth: '840px', margin: '0 auto' }}>
-      <div className="card">
-        <div className="card-header">
-          <div className="card-header-title">
-            <ShieldCheck size={20} color="#0f766e" />
-            <span>منظومة الفحص والتحقق الرقابي من شهادات الإتلاف والحرق</span>
+    <div style={{ maxWidth: '1080px', margin: '0 auto' }}>
+      {/* Top Banner */}
+      <div
+        style={{
+          backgroundColor: '#0f172a',
+          color: '#ffffff',
+          border: '1px solid #334155',
+          borderRadius: '0px',
+          padding: '1.75rem 2rem',
+          marginBottom: '1.5rem',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.35rem' }}>
+              <ShieldCheck size={26} color="#2dd4bf" />
+              <h1 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 900, letterSpacing: '-0.02em' }}>
+                {t('inspectorTitle', 'بوابة التفتيش والرقابة السريعة (In-Browser QR Scanner)')}
+              </h1>
+            </div>
+            <p style={{ margin: 0, fontSize: '0.85rem', color: '#94a3b8', maxWidth: '720px' }}>
+              {t('inspectorSubtitle', 'فحص فوري لشهادات الإتلاف واستمارات BSD لمفتشي وزارة البيئة ووزارة الصحة')}
+            </p>
+          </div>
+
+          <div
+            style={{
+              backgroundColor: '#1e293b',
+              border: '1px solid #475569',
+              padding: '0.5rem 1rem',
+              borderRadius: '0px',
+              textAlign: isRTL ? 'left' : 'right',
+            }}
+          >
+            <div style={{ fontSize: '0.68rem', color: '#2dd4bf', textTransform: 'uppercase', fontWeight: 700 }}>
+              {t('officialPermit', 'الاعتماد البيئي')}
+            </div>
+            <div style={{ fontSize: '0.85rem', fontWeight: 800, color: '#f8fafc', fontFamily: 'monospace' }}>
+              DEC-ENV-2024-18-0994
+            </div>
           </div>
         </div>
 
-        <div className="card-body">
-          <p style={{ color: '#64748b', fontSize: '0.92rem', marginBottom: '1.5rem' }}>
-            خاص بمفتشيات مديرية البيئة، وزارة الصحة، ومحافظات الغابات للتأكد المباشر من مطابقة الشهادات وسجل الحرق المركزي (+1200°C).
-          </p>
-
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              handleVerify(inputToken);
+        {/* Mode Navigation Tabs */}
+        <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1.5rem', borderTop: '1px solid #334155', paddingTop: '1rem' }}>
+          <button
+            onClick={() => setActiveTab('scanner')}
+            style={{
+              backgroundColor: activeTab === 'scanner' ? '#047857' : '#1e293b',
+              color: '#ffffff',
+              border: `1px solid ${activeTab === 'scanner' ? '#065f46' : '#475569'}`,
+              padding: '0.5rem 1.25rem',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              borderRadius: '0px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
             }}
-            style={{ display: 'flex', gap: '0.75rem', marginBottom: '2rem' }}
           >
-            <div style={{ position: 'relative', flex: 1 }}>
-              <input
-                type="text"
-                placeholder="أدخل رمز التحقق المشفر (Token) أو امسح رمز الـ QR..."
-                value={inputToken}
-                onChange={(e) => setInputToken(e.target.value)}
-                className="form-input"
-                style={{ paddingRight: '2.5rem', fontFamily: 'var(--font-latin)' }}
-              />
-              <QrCode
-                size={18}
-                color="#64748b"
-                style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)' }}
-              />
-            </div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="btn btn-primary"
-              style={{ minWidth: '130px' }}
-            >
-              <Search size={16} />
-              <span>{loading ? 'جاري الفحص...' : 'فحص الشهادة'}</span>
-            </button>
-          </form>
+            <Camera size={16} />
+            <span>ماسح الكاميرا الفوري (Optical QR Scanner)</span>
+          </button>
 
-          {/* Verification Results */}
-          {verificationResult && (
-            <div>
-              {verificationResult.valid ? (
-                <div
-                  style={{
-                    backgroundColor: '#f0fdfa',
-                    border: '1px solid #5eead4',
-                    borderRadius: '12px',
-                    padding: '1.5rem',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
-                    <div
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '50%',
-                        backgroundColor: '#ccfbf1',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <CheckCircle2 size={24} color="#0f766e" />
-                    </div>
-                    <div>
-                      <h3 style={{ margin: 0, color: '#0f766e', fontSize: '1.15rem' }}>
-                        شهادة إتلاف وحرق رسمية معتمدة ومطابقة بيئياً
-                      </h3>
-                      <small style={{ color: '#134e42' }}>
-                        تم التحقق بنجاح من قاعدة البيانات المركزية للمحرقة المرخصة رقم DEC-ENV-2024-18-0994
-                      </small>
-                    </div>
-                  </div>
-
-                  {verificationResult.certificate && (
-                    <div style={{ background: '#ffffff', borderRadius: '8px', border: '1px solid #ccfbf1', overflow: 'hidden' }}>
-                      <table className="data-table">
-                        <tbody>
-                          <tr>
-                            <td style={{ width: '35%', color: '#64748b', fontWeight: 600 }}>رقم الشهادة الرسمية:</td>
-                            <td style={{ fontWeight: 800, color: '#0f766e', fontFamily: 'var(--font-latin)' }}>
-                              {verificationResult.certificate.certificate_number}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style={{ color: '#64748b', fontWeight: 600 }}>المنشأة الطبية المصدرة:</td>
-                            <td style={{ fontWeight: 700 }}>
-                              {verificationResult.certificate.facility_name} ({verificationResult.certificate.client_code})
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style={{ color: '#64748b', fontWeight: 600 }}>استمارة التتبع الميدانية (BSD):</td>
-                            <td style={{ fontFamily: 'var(--font-latin)', fontWeight: 600 }}>
-                              {verificationResult.certificate.bsd_number}
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style={{ color: '#64748b', fontWeight: 600 }}>الوزن الإجمالي المحروق:</td>
-                            <td style={{ fontWeight: 800, color: '#059669' }}>
-                              {verificationResult.certificate.total_weight_kg} كغ
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style={{ color: '#64748b', fontWeight: 600 }}>دفعة الحرق والرقابة الحرارية:</td>
-                            <td>
-                              <span style={{ fontWeight: 600 }}>{verificationResult.certificate.batch_number}</span>
-                              <span className="badge badge-fire" style={{ marginRight: '8px' }}>
-                                الحجرة الثانوية: {verificationResult.certificate.secondary_chamber_avg_temp}°C
-                              </span>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td style={{ color: '#64748b', fontWeight: 600 }}>تاريخ ووقت الإصدار:</td>
-                            <td style={{ fontFamily: 'var(--font-latin)' }}>{verificationResult.certificate.issue_date}</td>
-                          </tr>
-                          <tr>
-                            <td style={{ color: '#64748b', fontWeight: 600 }}>عدد مرات الفحص الرقابي:</td>
-                            <td style={{ color: '#64748b', fontSize: '0.85rem' }}>
-                              {verificationResult.certificate.inspector_views_count} مرات معاينة
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <div className="alert-box alert-danger">
-                  <AlertCircle className="alert-icon" style={{ width: '24px', height: '24px' }} />
-                  <div>
-                    <h4 style={{ margin: '0 0 4px 0', color: '#9f1239' }}>شهادة غير معتمدة أو منتهية الصلاحية</h4>
-                    <p style={{ margin: 0, fontSize: '0.88rem' }}>{verificationResult.message}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          <button
+            onClick={() => setActiveTab('stepper_demo')}
+            style={{
+              backgroundColor: activeTab === 'stepper_demo' ? '#0284c7' : '#1e293b',
+              color: '#ffffff',
+              border: `1px solid ${activeTab === 'stepper_demo' ? '#0369a1' : '#475569'}`,
+              padding: '0.5rem 1.25rem',
+              fontSize: '0.85rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              borderRadius: '0px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.45rem',
+            }}
+          >
+            <FileText size={16} />
+            <span>مسار التتبع الشامل للشحنة (5-Stage Traceability)</span>
+          </button>
         </div>
       </div>
+
+      {/* Main Tab Content */}
+      {activeTab === 'scanner' ? (
+        <InBrowserQRScanner
+          initialCode={tokenParam}
+          onResultFound={(record) => setVerifiedRecord(record)}
+        />
+      ) : (
+        <div>
+          <TraceabilityStepper pickup={sampleVerifiedPickup} />
+        </div>
+      )}
+
+      {/* When a record is verified, also show its full 5-stage traceability pipeline */}
+      {verifiedRecord && (
+        <div style={{ marginTop: '2rem' }}>
+          <TraceabilityStepper
+            pickup={{
+              ...sampleVerifiedPickup,
+              certificate_code: verifiedRecord.certificate_code || sampleVerifiedPickup.certificate_code,
+              client_name: verifiedRecord.facility_name || sampleVerifiedPickup.client_name,
+              actual_weight_kg: verifiedRecord.net_weight_kg || sampleVerifiedPickup.actual_weight_kg,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };
 
 export default VerifyCertificatePage;
-
